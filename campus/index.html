@@ -485,9 +485,6 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeD
 window.addEventListener("hashchange",()=>{if(currentUser)route(location.hash)});
 window.addEventListener("online",()=>pullCloud());
 window.addEventListener("offline",()=>{netMode="local";sbStatus="sin internet · contingencia activa";updateNet()});
-try{loadLocal()}catch(e){S=seed()}
-try{checkSession()}catch(e){$("#login-screen").style.display="flex";$("#app").style.display="none"}
-pullCloud();
 </script>
 </body>
 </html>
