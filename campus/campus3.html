@@ -118,7 +118,7 @@ th{background:#f8f9fa;font-weight:600;color:#333}
 
 <script>
 const USERS = {
-  admin: {phone:"930175586", pin:"1234", name:"Jhonnatan Giron", role:"Administrador"},
+  admin1: {phone:"930175586", pin:"1234", name:"Jhonnatan Giron", role:"Administrador"},
   admin2: {phone:"930175587", pin:"1234", name:"Isabel Mendoza", role:"Administrador"},
   docente1: {phone:"930175588", pin:"1234", name:"Marco Rivera", role:"Docente"},
   docente2: {phone:"930175589", pin:"1234", name:"Rocío Paredes", role:"Docente"},
@@ -198,7 +198,7 @@ function doLogin() {
     let user = null;
     
     if (role === 'admin' || role === 'docente') {
-      const key = role + (input1 === '930175587' ? '2' : (input1 === '930175589' ? '2' : '1'));
+      const key = role + (input1 === '930175587' || input1 === '930175589' ? '2' : '1');
       user = USERS[key];
       if (!user || user.phone !== input1 || user.pin !== input2) {
         errorMsg.textContent = 'Credenciales incorrectas';
