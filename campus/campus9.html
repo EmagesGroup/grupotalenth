@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Grupo Talenth v8.0</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{--ink:#0a1b2e;--deep:#0e2a44;--ocean:#0e3a5c;--primary:#0a84ff;--sky:#38bdf8;--accent:#f43f5e;--accent-2:#e11d48;--amber:#ffb020;--green:#16a34a;--red:#e5484d;--violet:#8b5cf6;--teal:#14b8a6;--sand:#fff7ea;--paper:#eef2f6;--surface:#ffffff;--line:#dbe4ee;--muted:#5b7186;--text:#12283c;--grad-hero:linear-gradient(135deg,#0a1b2e 0%,#0e3a5c 45%,#0a84ff 120%);--grad-accent:linear-gradient(120deg,#f43f5e,#ff7a45);--grad-cool:linear-gradient(120deg,#0a84ff,#14b8a6);--shadow:0 10px 30px rgba(10,27,46,.10);--shadow-lg:0 24px 60px rgba(10,27,46,.18);--r:16px;--r-sm:10px;--nav-h:64px;--side-w:248px;--font-d:"Space Grotesk",system-ui,sans-serif;--font-b:"Inter",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-b);background:var(--paper);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(700px 340px at 90% -60px,rgba(10,132,255,.10),transparent 60%),radial-gradient(560px 300px at -80px 40%,rgba(244,63,94,.07),transparent 60%),radial-gradient(420px 260px at 60% 110%,rgba(20,184,166,.07),transparent 60%)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--paper)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--ocean),var(--primary));border-radius:8px;border:2px solid var(--paper)}
+h1,h2,h3,h4,.display{font-family:var(--font-d);letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--text)}
+a{color:var(--primary);text-decoration:none}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.lg{width:24px;height:24px}.ic.xl{width:32px;height:32px}
+#app{position:relative;z-index:1;min-height:100vh}
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:60;display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(10,27,46,.92);backdrop-filter:blur(12px);color:#fff;border-bottom:1px solid rgba(56,189,248,.25)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-d);font-weight:700;font-size:17px;white-space:nowrap}
+.brand .mark{width:36px;height:36px;border-radius:10px;background:var(--grad-accent);display:grid;place-items:center;box-shadow:0 6px 18px rgba(244,63,94,.4)}
+.brand small{display:block;font-size:10px;font-weight:500;color:var(--sky);letter-spacing:.14em;text-transform:uppercase}
+.role-switch{margin-left:auto;display:flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:12px}
+.role-switch button{border:0;background:transparent;color:#bcd3e8;padding:7px 12px;border-radius:9px;font-weight:600;font-size:12px;display:flex;gap:6px;align-items:center}
+.role-switch button.on{background:var(--grad-cool);color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.4)}
+.persona{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:9px;padding:6px 8px;font-size:12px;max-width:170px}
+.persona option{color:var(--text)}
+.bell{position:relative;border:0;background:rgba(255,255,255,.1);color:#fff;width:38px;height:38px;border-radius:10px;display:grid;place-items:center}
+.bell .dot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(244,63,94,.3)}
+.layout{display:flex;padding-top:var(--nav-h)}
+.sidebar{position:fixed;top:var(--nav-h);bottom:0;left:0;width:var(--side-w);background:var(--grad-hero);color:#cfe1f4;padding:18px 12px;overflow-y:auto;z-index:50}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{border-color:transparent;background:rgba(56,189,248,.4)}
+.side-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#7fa6c8;padding:10px 12px 6px}
+.side-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;color:#cfe1f4;font-weight:600;font-size:13px;margin-bottom:2px;border:1px solid transparent;cursor:pointer}
+.side-link:hover{background:rgba(255,255,255,.07);color:#fff}
+.side-link.on{background:rgba(10,132,255,.25);border-color:rgba(56,189,248,.4);color:#fff;box-shadow:inset 3px 0 0 var(--sky)}
+.side-link .count{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;font-weight:800;border-radius:20px;padding:2px 7px}
+.side-card{margin:14px 10px;padding:14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(56,189,248,.25);font-size:12px}
+.side-card b{color:#fff}
+.main{margin-left:var(--side-w);flex:1;min-width:0;padding:24px 26px 90px}
+.view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.view-head h1{font-size:26px;color:var(--ink)}
+.view-head .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:11px;padding:10px 16px;font-weight:700;font-size:13px;transition:.18s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--grad-accent);color:#fff;box-shadow:0 8px 20px rgba(244,63,94,.3)}
+.btn-p:hover{filter:brightness(1.08)}
+.btn-b{background:var(--grad-cool);color:#fff;box-shadow:0 8px 20px rgba(10,132,255,.28)}
+.btn-b:hover{filter:brightness(1.08)}
+.btn-g{background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.btn-g:hover{border-color:var(--primary);color:var(--primary)}
+.btn-d{background:rgba(229,72,77,.1);color:var(--red);border:1px solid rgba(229,72,77,.3)}
+.btn-ok{background:rgba(22,163,74,.12);color:var(--green);border:1px solid rgba(22,163,74,.35)}
+.btn-sm{padding:7px 11px;font-size:12px;border-radius:9px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;position:relative;overflow:hidden}
+.card.hover{transition:.2s}.card.hover:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.card .stripe{position:absolute;top:0;left:0;right:0;height:4px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.kpi{display:flex;gap:14px;align-items:center}
+.kpi .ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:#fff;flex:none}
+.kpi .num{font-family:var(--font-d);font-size:26px;font-weight:700;color:var(--ink);line-height:1.1}
+.kpi .lbl{font-size:12px;color:var(--muted);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;border-radius:20px;padding:3px 10px;letter-spacing:.02em}
+.b-P{background:rgba(22,163,74,.13);color:var(--green)}.b-T{background:rgba(255,176,32,.16);color:#b26a00}
+.b-F{background:rgba(229,72,77,.13);color:var(--red)}.b-J{background:rgba(139,92,246,.14);color:var(--violet)}
+.b-C{background:rgba(20,184,166,.14);color:#0f766e}
+.b-blue{background:rgba(10,132,255,.12);color:var(--primary)}.b-rose{background:rgba(244,63,94,.12);color:var(--accent-2)}
+.b-gray{background:#e8eef5;color:var(--muted)}.b-amber{background:rgba(255,176,32,.16);color:#b26a00}
+.b-green{background:rgba(22,163,74,.13);color:var(--green)}.b-red{background:rgba(229,72,77,.13);color:var(--red)}
+.b-violet{background:rgba(139,92,246,.14);color:var(--violet)}.b-teal{background:rgba(20,184,166,.14);color:#0f766e}
+.table-wrap{overflow:auto;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:12px 14px;background:#f6f9fc;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}
+th:hover{color:var(--primary)}
+td{padding:12px 14px;border-bottom:1px solid #edf2f8;font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:.15s}tbody tr:hover{background:#f4f9ff}
+.avatar{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:none}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.search{position:relative;flex:1;min-width:200px}
+.search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;padding:10px 12px 10px 38px;border-radius:11px;border:1px solid var(--line);background:var(--surface)}
+.search input:focus,.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid rgba(10,132,255,.35);border-color:var(--primary)}
+select.ctl,input.ctl{padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-weight:600}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fbfdff}
+.field textarea{min-height:74px;resize:vertical}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scrim{position:fixed;inset:0;background:rgba(10,27,46,.55);backdrop-filter:blur(4px);z-index:90;display:none;align-items:flex-start;justify-content:center;padding:5vh 16px;overflow:auto}
+.scrim.on{display:flex}
+.modal{background:var(--surface);border-radius:18px;max-width:640px;width:100%;box-shadow:var(--shadow-lg);animation:pop .22s ease}
+.modal.wide{max-width:860px}
+@keyframes pop{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.modal header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--grad-hero);color:#fff;border-radius:18px 18px 0 0}
+.modal header h3{font-size:16px}
+.modal .m-body{padding:20px;max-height:66vh;overflow:auto}
+.modal footer{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;border-radius:0 0 18px 18px}
+.x-btn{border:0;background:rgba(255,255,255,.15);color:#fff;width:30px;height:30px;border-radius:9px;display:grid;place-items:center}
+.drawer-scrim{position:fixed;inset:0;background:rgba(10,27,46,.4);z-index:85;display:none}
+.drawer-scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--surface);z-index:86;box-shadow:var(--shadow-lg);transform:translateX(100%);transition:.28s ease;overflow-y:auto;padding:20px}
+.drawer.on{transform:none}
+.drawer h3{font-size:18px;color:var(--ink)}
+#toasts{position:fixed;right:18px;bottom:calc(var(--nav-h) + 14px);z-index:120;display:flex;flex-direction:column;gap:8px;max-width:360px}
+.toast{background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;font-size:13px;display:flex;gap:10px;align-items:center;box-shadow:var(--shadow-lg);border-left:4px solid var(--sky);animation:pop .25s ease}
+.toast.ok{border-left-color:var(--green)}.toast.err{border-left-color:var(--red)}.toast.warn{border-left-color:var(--amber)}
+.toast button{margin-left:auto;border:0;background:var(--grad-accent);color:#fff;border-radius:8px;padding:5px 10px;font-weight:700;font-size:12px}
+.bottomnav{display:none}
+.empty{padding:34px;text-align:center;color:var(--muted)}
+.empty .ic{width:40px;height:40px;margin-bottom:8px;color:#b6c6d8}
+.note{font-size:12px;color:var(--muted);background:#f4f8fc;border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-weight:600}
+.legend i{width:11px;height:11px;border-radius:4px;display:inline-block;margin-right:5px;vertical-align:-1px}
+@media(max-width:1080px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){.sidebar{display:none}.main{margin-left:0;padding:16px 14px 110px}.g2,.g3,.g4{grid-template-columns:1fr}.frow{grid-template-columns:1fr}.role-switch button span{display:none}.persona{max-width:110px}.brand small{display:none}.bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;height:var(--nav-h);background:rgba(10,27,46,.96);backdrop-filter:blur(12px);z-index:70;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom)}.bottomnav a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#8fb2d2;font-size:10px;font-weight:700;padding:6px 10px;border-radius:10px}.bottomnav a.on{color:#fff;background:rgba(10,132,255,.3)}#toasts{bottom:calc(var(--nav-h) + 10px);left:14px;right:14px;max-width:none}.view-head h1{font-size:21px}}
+@media print{.topbar,.sidebar,.bottomnav,.head-actions,#toasts{display:none!important}.main{margin:0;padding:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3l7 8h-4v10H9V11H5l7-8z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 01-1 1h-5v-7h-6v7H4a1 1 0 01-1-1V11z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.5 3.4-5.5 6.5-5.5s5.8 2 6.5 5.5M16 4.6a3.5 3.5 0 010 6.8M17.5 14.7c2.2.6 3.6 2.4 4 5.3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h14v18H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h14"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="i-cert" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5L16.5 21 15 13.5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3M20 16V6"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2 2 0 004 0"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14h1M14 20h1M20 20h1"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4-1L20 7l-3-3L5 16l-1 4z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V9M6 13l6-6 6 6M4 3h16"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1.5 1.5M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7L12.5 19"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3zM12 10v4M12 17.5v.5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-4v12l-7-4"/></symbol>
+<symbol id="i-quiz" viewBox="0 0 24 24"><path d="M9 9a3 3 0 115 2.2c-.8.7-1.5 1.3-1.5 2.3M12.5 17v.5"/><circle cx="12" cy="12" r="9"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 7l10 7L22 7"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a12 12 0 006 6L16 13l5 2v4a2 2 0 01-2 2A17 17 0 013 5a2 2 0 012-2z"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L3 10l5 5M3 10h11a7 7 0 010 14h-3"/></symbol>
+<symbol id="i-drag" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-3"/><rect x="7" y="14" width="10" height="7"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h14l-3 4 3 4H5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+<symbol id="i-fut" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6V2z"/><path d="M15 2v5h5M9 12h6M9 16h6"/></symbol>
+<symbol id="i-lead" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></symbol>
+</svg>
+
+<div id="app"></div>
+<div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
+<div class="drawer-scrim" id="dscrim"></div>
+<div class="drawer" id="drawer"></div>
+<div id="toasts"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=p=>p+"-"+Math.random().toString(36).slice(2,8).toUpperCase();
+const pad=n=>String(n).padStart(2,"0");
+const dstr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>dstr(new Date());
+const addDays=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return dstr(d)};
+const dow=s=>new Date(s+"T12:00:00").getDay();
+const DIAS=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const fdate=s=>{const d=new Date(s+"T12:00:00");return DIAS[d.getDay()]+" "+d.getDate()+" "+MESES[d.getMonth()]};
+const fdateLong=s=>{const d=new Date(s+"T12:00:00");return d.getDate()+" de "+["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][d.getMonth()]+" de "+d.getFullYear()};
+const money=n=>"S/ "+Number(n).toFixed(2);
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const toMin=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
+const ftime=t=>{let[h,m]=t.split(":").map(Number);const ap=h>=12?"pm":"am";h=h%12||12;return h+":"+pad(m)+" "+ap};
+const icon=(n,c="")=>`<svg class="ic ${c}"><use href="#i-${n}"/></svg>`;
+const initials=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const AVCOLORS=["#0a84ff","#f43f5e","#14b8a6","#8b5cf6","#ffb020","#16a34a","#e11d48","#0e3a5c"];
+const avcolor=s=>AVCOLORS[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%AVCOLORS.length];
+const avatar=(n,sz="")=>`<span class="avatar" style="background:${avcolor(n)};${sz}">${esc(initials(n))}</span>`;
+
+/* ============================== STORE ============================== */
+const KEY="gt-campus-v80";
+let S=null,ui={role:"admin",persona:"u-admin",student:"st-1",estQ:"",estFilter:"todos",estSort:"apellidos",estDir:1,estPage:0,tab:{},savedViews:[],tileOrder:null};
+
+const PATRONES=[
+  {id:"p1",nombre:"Lun-Mié 4-6PM",dias:[1,3],hi:"16:00",hf:"18:00",sesionesMes:8},
+  {id:"p2",nombre:"Mar-Jue 4-6PM",dias:[2,4],hi:"16:00",hf:"18:00",sesionesMes:8},
+  {id:"p3",nombre:"Sábados 8-11AM",dias:[6],hi:"08:00",hf:"11:00",sesionesMes:4},
+  {id:"p4",nombre:"Sábados 11AM-2PM",dias:[6],hi:"11:00",hf:"14:00",sesionesMes:4},
+  {id:"p5",nombre:"Sábados 2-5PM",dias:[6],hi:"14:00",hf:"17:00",sesionesMes:4},
+  {id:"p6",nombre:"Domingos 8-11AM",dias:[0],hi:"08:00",hf:"11:00",sesionesMes:4},
+  {id:"p7",nombre:"Domingos 11AM-2PM",dias:[0],hi:"11:00",hf:"14:00",sesionesMes:4},
+  {id:"p8",nombre:"Domingos 2-5PM",dias:[0],hi:"14:00",hf:"17:00",sesionesMes:4}
+];
+
+function seed(){
+  const t=today();
+  const students=[
+    {id:"st-1",codigo:"GT-2027-001",nombres:"Valeria",apellidos:"Rojas Carmen",dni:"76543210",edad:15,canal1:"51911111111",canal2:"51922222222",tutor:{nombre:"Carmen Rojas",dni:"41234567",relacion:"Madre",telefono:"51922222222",email:"carmen.rojas@gmail.com"},beca:{tipo:"total",pct:100,ciclo:"2027-I"},estado:"activo",nivel:"Básico",grupo:"A"},
+    {id:"st-2",codigo:"GT-2027-002",nombres:"Diego",apellidos:"Ramos Silva",dni:"76543211",edad:17,canal1:"51911111112",canal2:"51922222223",tutor:{nombre:"Luis Ramos",dni:"41234568",relacion:"Padre",telefono:"51922222223",email:"luis.ramos@gmail.com"},beca:null,estado:"activo",nivel:"Intermedio",grupo:"B"},
+    {id:"st-3",codigo:"GT-2027-003",nombres:"Lucía",apellidos:"Fernández Prado",dni:"76543212",edad:16,canal1:"51911111113",canal2:"51922222224",tutor:{nombre:"María Prado",dni:"41234569",relacion:"Madre",telefono:"51922222224",email:"maria.prado@gmail.com"},beca:{tipo:"parcial",pct:50,ciclo:"2027-I"},estado:"activo",nivel:"Intermedio",grupo:"A"},
+    {id:"st-4",codigo:"GT-2027-004",nombres:"Marco",apellidos:"Pérez Giron",dni:"76543213",edad:24,canal1:"51911111114",canal2:"51911111114",tutor:null,beca:null,estado:"activo",nivel:"Avanzado",grupo:"A"},
+    {id:"st-5",codigo:"GT-2027-005",nombres:"Ana",apellidos:"Torres Vega",dni:"76543214",edad:19,canal1:"51911111115",canal2:"51922222226",tutor:null,beca:null,estado:"pausado",nivel:"Básico",grupo:"B"},
+    {id:"st-6",codigo:"GT-2027-006",nombres:"José",apellidos:"Chávez Rojas",dni:"76543215",edad:14,canal1:"51911111116",canal2:"51922222227",tutor:{nombre:"Rosa Rojas",dni:"41234570",relacion:"Madre",telefono:"51922222227",email:"rosa.rojas@gmail.com"},beca:null,estado:"activo",nivel:"Básico",grupo:"C"}
+  ];
+  const courses=[
+    {id:"c-1",nombre:"Inglés Básico",siglas:"BAS",modalidad:"Presencial",color:"#0a84ff",libro:"Interchange 1"},
+    {id:"c-2",nombre:"Inglés Intermedio",siglas:"INT",modalidad:"Presencial",color:"#8b5cf6",libro:"Interchange 2"},
+    {id:"c-3",nombre:"Inglés Avanzado",siglas:"ADV",modalidad:"Presencial",color:"#ffb020",libro:"Interchange 3"}
+  ];
+  const groups=[
+    {id:"g-1",courseId:"c-1",patronId:"p3",nombre:"Kids Básico · Sáb 8-11AM · Grupo A",docenteId:"u-doc1",sede:"Callao",aula:"A-201",fechaInicio:addDays(t,-30),numSesiones:48,letra:"A"},
+    {id:"g-2",courseId:"c-1",patronId:"p3",nombre:"Kids Básico · Sáb 8-11AM · Grupo B",docenteId:"u-doc1",sede:"Callao",aula:"A-202",fechaInicio:addDays(t,-30),numSesiones:48,letra:"B"},
+    {id:"g-3",courseId:"c-2",patronId:"p1",nombre:"Intermedio · Lun-Mié 4-6PM · Grupo A",docenteId:"u-doc2",sede:"Callao",aula:"B-101",fechaInicio:addDays(t,-60),numSesiones:96,letra:"A"},
+    {id:"g-4",courseId:"c-3",patronId:"p2",nombre:"Avanzado · Mar-Jue 4-6PM · Grupo A",docenteId:"u-doc2",sede:"Virtual",aula:"Teams",fechaInicio:addDays(t,-90),numSesiones:96,letra:"A"}
+  ];
+  const sessions=[];
+  groups.forEach(g=>{
+    const patron=PATRONES.find(p=>p.id===g.patronId);
+    let d=g.fechaInicio,n=0,mesActual=1,moduloActual=1;
+    while(n<g.numSesiones&&mesActual<=12){
+      const diasEnMes=new Date(2027,mesActual,0).getDate();
+      const semanasEnMes=Math.ceil(diasEnMes/7);
+      for(let semana=1;semana<=Math.min(semanasEnMes,4);semana++){
+        patron.dias.forEach(diaSemana=>{
+          if(n>=g.numSesiones)return;
+          const primerDiaMes=new Date(2027,mesActual-1,1);
+          const offset=(diaSemana-primerDiaMes.getDay()+7)%7;
+          const diaFecha=1+offset+(semana-1)*7;
+          if(diaFecha>diasEnMes)return;
+          const fecha=new Date(2027,mesActual-1,diaFecha);
+          const fechaStr=dstr(fecha);
+          n++;
+          sessions.push({id:"se-"+g.id+"-"+n,groupId:g.id,n,fecha:fechaStr,hi:patron.hi,hf:patron.hf,estado:"programada",motivoC:null,cerradaEn:null,modulo:moduloActual});
+        });
+        if(n%patron.sesionesMes===0)moduloActual++;
+      }
+      mesActual++;
+    }
+  });
+  const enrollments=[
+    {id:"en-1",studentId:"st-1",groupId:"g-1",estado:"activa",moduloActual:3},
+    {id:"en-2",studentId:"st-2",groupId:"g-3",estado:"activa",moduloActual:5},
+    {id:"en-3",studentId:"st-3",groupId:"g-3",estado:"activa",moduloActual:5},
+    {id:"en-4",studentId:"st-4",groupId:"g-4",estado:"activa",moduloActual:8},
+    {id:"en-5",studentId:"st-6",groupId:"g-2",estado:"activa",moduloActual:2}
+  ];
+  const attendance=[],activities=[];
+  sessions.forEach(se=>{
+    const g=groups.find(x=>x.id===se.groupId);
+    const past=se.fecha<t;
+    const enrolled=enrollments.filter(e=>e.groupId===g.id).map(e=>e.studentId);
+    if(past){
+      enrolled.forEach((sid,i)=>{
+        let est="P",nota=12+((i*3+se.n*2)%7);
+        if(sid==="st-2"&&se.n===2){est="F";nota=0;}
+        else if(sid==="st-1"&&se.n===1&&g.id==="g-1"){est="J";nota=0;}
+        else if((i+se.n)%5===0){est="T";}
+        attendance.push({id:uid("at"),sessionId:se.id,studentId:sid,estado:est,nota,notaOrigen:"clase",checkin:null,history:[]});
+        activities.push({id:uid("ac"),sessionId:se.id,studentId:sid,pre:{visto:true,quizScore:17,completadoEn:Date.now()-86400000*4,tardio:false},post:{score:14+((i+se.n)%6),completadoEn:Date.now()-86400000*2}});
+      });
+    }
+  });
+  const payments=[];
+  enrollments.forEach((e,i)=>{
+    const st=students.find(s=>s.id===e.studentId);
+    const base=100;let monto=base,estado="pendiente";
+    if(st.beca){monto=st.beca.tipo==="total"?0:base*(1-st.beca.pct/100);estado="beca";}
+    else if(i%4===0){estado="vencido";}
+    else if(i%4===1){estado="pagado";}
+    else if(i%4===2){estado="por_vencer";}
+    payments.push({id:uid("py"),studentId:e.studentId,concepto:"mensualidad",refId:e.groupId,monto,vencimiento:addDays(t,estado==="vencido"?-4:6),estado,voucher:null,pagadoEn:estado==="pagado"?Date.now()-86400000*2:null});
+  });
+  const leads=[
+    {id:"ld-1",nombres:"ERICK ALEXANDER",apellidos:"CARHUANCHICHAY NORE",celular:"939327969",dni:"74113634",colegio:"5086 POLITECNICO DE VENTANILLA",seccion:"5B",carrera:"AUN NO",origen:"Simulacros Trilce",estado:"nuevo",intentos:0,ultimoContacto:"",notas:[],observacion:"",createdAt:Date.now()},
+    {id:"ld-2",nombres:"LUIS ALBERTO",apellidos:"TORRES LOAYZA",celular:"966959411",dni:"",colegio:"NSTRA SRA DE LAS MERCEDES",seccion:"5B",carrera:"SISTEMAS",origen:"Simulacros Trilce",estado:"interesado",intentos:1,ultimoContacto:new Date().toISOString(),notas:[{fecha:new Date().toISOString(),autor:"Sistema",resultado:"interesado",texto:"QUIERE ROBOTICA PROGRAMACION"}],observacion:"QUIERE ROBOTICA PROGRAMACION",createdAt:Date.now()}
+  ];
+  const teachers=[
+    {id:"u-doc1",name:"Marco Rivera",nivel:"VIP",tarifaHora:30,justificaciones:3,justificacionesUsadas:0,bonos:[],activo:true},
+    {id:"u-doc2",name:"Evelyn",nivel:"Senior",tarifaHora:25,justificaciones:2,justificacionesUsadas:0,bonos:[],activo:true}
+  ];
+  return{
+    config:{notifyNumber:"51999888777",aranceles:{justificacion:8,revision:12,cambio:10},mora:0,cutoffHour:15,consentVersion:"v1.3"},
+    users:[{id:"u-admin",name:"Isabel Mendoza",role:"admin",esSuper:false},{id:"u-super",name:"Jhonnatan Giron",role:"super",esSuper:true},{id:"u-doc1",name:"Marco Rivera",role:"docente"},{id:"u-doc2",name:"Evelyn",role:"docente"}],
+    students,courses,groups,sessions,enrollments,attendance,activities,leads,payments,teachers,
+    audit:[{id:uid("au"),ts:Date.now()-86400000*4,user:"Isabel M.",accion:"Sistema inicializado",detalle:"Campus v8.0"}],
+    cutoffs:{},ui:{tileOrder:null}
+  };
+}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);return}}catch(e){}S=seed();save();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function audit(accion,detalle){S.audit.unshift({id:uid("au"),ts:Date.now(),user:personaName(),accion,detalle});save();}
+function personaName(){if(ui.role==="admin")return "Isabel M.";if(ui.role==="super")return "Jhonnatan G.";if(ui.role==="docente")return(S.users.find(u=>u.id===ui.persona)||{}).name||"Docente";const st=S.students.find(s=>s.id===ui.student);return st?st.nombres+" "+st.apellidos:"Estudiante";}
+
+/* ============================== DOMAIN LOGIC ============================== */
+const student=id=>S.students.find(s=>s.id===id);
+const group=id=>S.groups.find(g=>g.id===id);
+const course=id=>S.courses.find(c=>c.id===id);
+const session=id=>S.sessions.find(s=>s.id===id);
+const teacher=id=>S.teachers.find(t=>t.id===id);
+const enrolledIn=(sid,gid)=>S.enrollments.some(e=>e.studentId===sid&&e.groupId===gid&&e.estado==="activa");
+const groupSessions=gid=>S.sessions.filter(s=>s.groupId===gid).sort((a,b)=>a.n-b.n);
+const attFor=(seid,sid)=>S.attendance.find(a=>a.sessionId===seid&&a.studentId===sid);
+const actFor=(seid,sid)=>S.activities.find(a=>a.sessionId===seid&&a.studentId===sid);
+function maxFaltas(g){return Math.floor(g.numSesiones*0.25)}
+function record(sid,gid){
+  const g=group(gid),ses=groupSessions(gid);
+  const rows=ses.map(se=>({se,at:attFor(se.id,sid)}));
+  const cerradas=rows.filter(r=>r.at&&r.se.estado!=="programada");
+  const faltas=cerradas.filter(r=>r.at.estado==="F").length;
+  const asist=cerradas.filter(r=>["P","T","J","C"].includes(r.at.estado)).length;
+  const pct=cerradas.length?Math.round(asist/cerradas.length*100):100;
+  const notas=cerradas.filter(r=>r.at.nota!=null).map(r=>r.at.nota);
+  const prom=notas.length?Math.round(notas.reduce((a,b)=>a+b,0)/notas.length*10)/10:null;
+  const deuda=S.payments.some(p=>p.studentId===sid&&["pendiente","por_vencer","vencido"].includes(p.estado));
+  const okF=faltas<=maxFaltas(g),okN=prom==null||prom>=11,okD=!deuda;
+  return{faltas,asist,pct,prom,deuda,okF,okN,okD,habilitado:okF&&okN&&okD,max:maxFaltas(g),total:g.numSesiones,cerradas:cerradas.length};
+}
+function conflict(sid,gid){
+  const g=group(gid);
+  for(const e of S.enrollments.filter(e=>e.studentId===sid&&e.estado==="activa"&&e.groupId!==gid)){
+    const o=group(e.groupId);
+    const sameDay=g.dias.some(d=>o.dias.includes(d));
+    const overlap=toMin(g.hi)<toMin(o.hf)&&toMin(o.hi)<toMin(g.hf);
+    if(sameDay&&overlap)return o;
+  }
+  return null;
+}
+
+/* ============================== UI PRIMITIVES ============================== */
+function toast(msg,type="ok",undoFn){
+  const t=document.createElement("div");t.className="toast "+type;
+  t.innerHTML=icon(type==="err"?"alert":type==="warn"?"clock":"check")+`<span>${esc(msg)}</span>`+(undoFn?`<button data-undo>DESHACER</button>`:"");
+  if(undoFn)t.querySelector("[data-undo]").onclick=()=>{undoFn();t.remove();render();};
+  $("#toasts").appendChild(t);setTimeout(()=>t.remove(),undoFn?7000:3800);
+}
+function openModal(title,body,footer,wide){$("#modal").className="modal"+(wide?" wide":"");$("#modal").innerHTML=`<header><h3>${title}</h3><button class="x-btn" data-action="close-modal">${icon("x")}</button></header><div class="m-body">${body}</div><footer>${footer||`<button class="btn btn-g" data-action="close-modal">Cerrar</button>`}</footer>`;$("#scrim").classList.add("on");}
+function closeModal(){$("#scrim").classList.remove("on");}
+function openDrawer(html){$("#drawer").innerHTML=html;$("#drawer").classList.add("on");$("#dscrim").classList.add("on");}
+function closeDrawer(){$("#drawer").classList.remove("on");$("#dscrim").classList.remove("on");}
+const badge=(txt,cls)=>`<span class="badge b-${cls}">${txt}</span>`;
+const attBadge=e=>({P:badge("Presente","P"),T:badge("Tardanza","T"),F:badge("Falta","F"),J:badge("Justificada","J"),C:badge("Cubierta","C")}[e]||badge("—","gray"));
+const payBadge=e=>({pendiente:badge("Pendiente","gray"),por_vencer:badge("Por vencer","amber"),vencido:badge("Vencido","red"),pagado:badge("Pagado","green"),beca:badge("Beca","violet")}[e]||badge(e,"gray"));
+
+/* ============================== SHELL ============================== */
+const NAV={
+  super:[["home","Inicio","#/super"],["users","Estudiantes","#/super/estudiantes"],["leads","Leads","#/super/leads"],["book","Salones","#/super/salones"],["teachers","Docentes","#/super/docentes"],["cash","Pagos","#/super/pagos"],["qr","Carnet QR","#/super/carnet"],["chart","Reportes","#/super/reportes"],["audit","Auditoría","#/super/auditoria"],["gear","Configuración","#/super/config"]],
+  admin:[["home","Inicio","#/admin"],["users","Estudiantes","#/admin/estudiantes"],["leads","Leads","#/admin/leads"],["book","Salones","#/admin/salones"],["teachers","Docentes","#/admin/docentes"],["cash","Pagos","#/admin/pagos"],["qr","Carnet QR","#/admin/carnet"],["chart","Reportes","#/admin/reportes"]],
+  docente:[["home","Hoy","#/docente"],["book","Mis grupos","#/docente/grupos"],["video","Actividades","#/docente/actividades"]],
+  estudiante:[["home","Inicio","#/est"],["book","Mis cursos","#/est/cursos"],["cash","Pagos","#/est/pagos"],["card","Carnet","#/est/perfil"]]
+};
+function shell(content,route){
+  const nav=NAV[ui.role];
+  const personaSel=ui.role==="docente"?`<select class="persona" data-action="persona">${S.users.filter(u=>u.role==="docente").map(u=>`<option value="${u.id}" ${u.id===ui.persona?"selected":""}>${esc(u.name)}</option>`).join("")}</select>`:ui.role==="estudiante"?`<select class="persona" data-action="student-sel">${S.students.map(s=>`<option value="${s.id}" ${s.id===ui.student?"selected":""}>${esc(s.nombres)} ${esc(s.apellidos)}</option>`).join("")}</select>`:"";
+  const side=`<aside class="sidebar"><div class="side-label">${ui.role==="super"?"Super Admin":ui.role==="admin"?"Administración":ui.role==="docente"?"Docente":"Estudiante"}</div>
+    ${nav.map(n=>`<a class="side-link ${route.startsWith(n[2])?"on":""}" href="${n[2]}">${icon(n[0])}${n[1]}</a>`).join("")}
+    <div class="side-card"><b>Programa Callao con Futuro</b><br>Una iniciativa de EMAGES GROUP<br><span style="color:#7fa6c8">v8.0 · 2027</span></div></aside>`;
+  const bottom=`<nav class="bottomnav">${nav.slice(0,5).map(n=>`<a href="${n[2]}" class="${route.startsWith(n[2])?"on":""}">${icon(n[0])}<span>${n[1].split(" ")[0]}</span></a>`).join("")}</nav>`;
+  $("#app").innerHTML=`<div class="topbar"><div class="brand"><span class="mark">${icon("logo")}</span><span>GRUPO TALENTH<small>Campus · v8.0</small></span></div>
+    <div class="role-switch">${[["super","shield","Super"],["admin","users","Admin"],["docente","book","Docente"],["estudiante","users","Estudiante"]].map(r=>`<button data-action="role" data-role="${r[0]}" class="${ui.role===r[0]?"on":""}">${icon(r[1])}<span>${r[2]}</span></button>`).join("")}</div>
+    ${personaSel}</div>
+    <div class="layout">${side}<main class="main" id="view">${content}</main></div>${bottom}`;
+}
+const head=(title,sub,actions="")=>`<div class="view-head"><div><h1>${title}</h1><div class="sub">${sub}</div></div><div class="head-actions">${actions}</div></div>`;
+
+/* ============================== ADMIN VIEWS ============================== */
+function vAdminDash(){
+  const nS=S.students.filter(s=>s.estado==="activo").length;
+  const nL=S.leads.length;
+  const nVenc=S.payments.filter(p=>p.estado==="vencido").length;
+  const nGroups=S.groups.length;
+  return head("Hola, "+personaName()+" 👋","Panel de control · "+fdateLong(today()),`<button class="btn btn-p" data-action="new-student">${icon("plus")} Nuevo estudiante</button>`)+
+  `<div class="grid g4" style="margin-bottom:16px">
+    <div class="card"><div class="kpi"><span class="ico" style="background:var(--grad-cool)">${icon("users","lg")}</span><div><div class="num">${nS}</div><div class="lbl">Estudiantes activos</div></div></div></div>
+    <div class="card"><div class="kpi"><span class="ico" style="background:var(--grad-accent)">${icon("lead","lg")}</span><div><div class="num">${nL}</div><div class="lbl">Leads</div></div></div></div>
+    <div class="card"><div class="kpi"><span class="ico" style="background:linear-gradient(120deg,#8b5cf6,#f43f5e)">${icon("book","lg")}</span><div><div class="num">${nGroups}</div><div class="lbl">Grupos activos</div></div></div></div>
+    <div class="card"><div class="kpi"><span class="ico" style="background:linear-gradient(120deg,#ffb020,#ff7a45)">${icon("cash","lg")}</span><div><div class="num">${nVenc}</div><div class="lbl">Pagos vencidos</div></div></div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><div class="stripe" style="background:var(--grad-cool)"></div><h3 style="margin-bottom:12px">🔍 Búsqueda rápida por DNI</h3>
+    <div class="search" style="max-width:500px">${icon("search")}<input id="quick-dni" placeholder="Ingrese DNI del estudiante..." onkeypress="if(event.key==='Enter'){const v=this.value.trim();if(v){ui.estQ=v;location.hash='#/${ui.role}/estudiantes';render();}}"></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">Escriba el DNI y presione Enter para ver la ficha completa del estudiante.</p>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="stripe" style="background:var(--grad-accent)"></div><h3 style="margin-bottom:12px">📊 Resumen de leads</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <span class="badge b-blue">Nuevos: ${S.leads.filter(l=>l.estado==="nuevo").length}</span>
+        <span class="badge b-green">Interesados: ${S.leads.filter(l=>l.estado==="interesado").length}</span>
+        <span class="badge b-gray">No contactables: ${S.leads.filter(l=>l.estado==="no_contactable").length}</span>
+      </div>
+      <a class="btn btn-b btn-sm" href="#/${ui.role}/leads">Ver pipeline completo ${icon("arrow")}</a>
+    </div>
+    <div class="card"><div class="stripe" style="background:linear-gradient(120deg,#8b5cf6,#f43f5e)"></div><h3 style="margin-bottom:12px">🏫 Grupos activos</h3>
+      ${S.groups.slice(0,3).map(g=>`<div style="font-size:13px;padding:6px 0;border-bottom:1px solid #edf2f8"><b>${esc(g.nombre)}</b><div style="font-size:11px;color:var(--muted)">${esc((S.users.find(u=>u.id===g.docenteId)||{}).name||"")} · ${S.enrollments.filter(e=>e.groupId===g.id).length} estudiantes</div></div>`).join("")}
+      <a class="btn btn-g btn-sm" href="#/${ui.role}/salones" style="margin-top:10px">Ver todos ${icon("arrow")}</a>
+    </div>
+  </div>`;
+}
+function estRows(){
+  let list=[...S.students];
+  if(ui.estQ){const q=ui.estQ.toLowerCase();list=list.filter(s=>(s.nombres+" "+s.apellidos+" "+s.codigo+" "+s.dni).toLowerCase().includes(q));}
+  if(ui.estFilter==="beca")list=list.filter(s=>s.beca);
+  if(ui.estFilter==="menor")list=list.filter(s=>s.edad<18);
+  if(ui.estFilter==="adulto")list=list.filter(s=>s.edad>=18);
+  if(ui.estFilter==="deudor")list=list.filter(s=>S.payments.some(p=>p.studentId===s.id&&["pendiente","vencido"].includes(p.estado)));
+  list.sort((a,b)=>{const k=ui.estSort;const va=k==="nombre"?a.apellidos:a[k],vb=k==="nombre"?b.apellidos:b[k];return(va>vb?1:-1)*ui.estDir;});
+  return list;
+}
+function vAdminEst(){
+  const list=estRows();
+  const perPage=50;
+  const totalPages=Math.ceil(list.length/perPage);
+  const pageList=list.slice(ui.estPage*perPage,(ui.estPage+1)*perPage);
+  return head("Estudiantes","Registro, consentimiento y canales de notificación",`<button class="btn btn-p" data-action="new-student">${icon("plus")} Nuevo estudiante</button>`)+
+  `<div class="toolbar"><div class="search">${icon("search")}<input id="est-q" placeholder="Buscar por nombre, código o DNI…" value="${esc(ui.estQ)}"></div>
+   <select class="ctl" id="est-filter"><option value="todos" ${ui.estFilter==="todos"?"selected":""}>Todos</option><option value="beca" ${ui.estFilter==="beca"?"selected":""}>Becados</option><option value="menor" ${ui.estFilter==="menor"?"selected":""}>Menores (con tutor)</option><option value="adulto" ${ui.estFilter==="adulto"?"selected":""}>Adultos</option><option value="deudor" ${ui.estFilter==="deudor"?"selected":""}>Con deuda</option></select>
+   <span style="margin-left:auto;color:var(--muted);font-size:12px;font-weight:700" id="est-count">${list.length} registros · Página ${ui.estPage+1} de ${totalPages||1}</span></div>
+  <div class="table-wrap"><table><thead><tr><th data-action="sort" data-k="codigo">Código ⇅</th><th data-action="sort" data-k="nombre">Estudiante ⇅</th><th>DNI</th><th>Edad</th><th>Tutor / Canal 2</th><th>Nivel/Grupo</th><th>Beca</th><th>Pagos</th><th></th></tr></thead><tbody id="est-tbody">${estBody(pageList)}</tbody></table></div>
+  ${totalPages>1?`<div style="display:flex;justify-content:center;gap:8px;margin-top:14px">${ui.estPage>0?`<button class="btn btn-g btn-sm" data-action="prev-page">‹ Anterior</button>`:""}<span style="padding:8px;color:var(--muted);font-weight:600">${ui.estPage+1} / ${totalPages}</span>${ui.estPage<totalPages-1?`<button class="btn btn-g btn-sm" data-action="next-page">Siguiente ›</button>`:""}</div>`:""}`;
+}
+function estBody(list){
+  return list.map(s=>{const n=S.enrollments.filter(e=>e.studentId===s.id&&e.estado==="activa").length;const deuda=S.payments.filter(p=>p.studentId===s.id&&["pendiente","vencido"].includes(p.estado)).reduce((a,p)=>a+p.monto,0);
+   return `<tr data-action="drawer-student" data-id="${s.id}" style="cursor:pointer"><td><b style="color:var(--primary)">${esc(s.codigo)}</b></td><td><div style="display:flex;gap:10px;align-items:center">${avatar(s.nombres+" "+s.apellidos)}<div><b>${esc(s.nombres)} ${esc(s.apellidos)}</b></div></div></td><td style="font-family:monospace">${esc(s.dni)}</td><td>${s.edad} ${s.edad<18?badge("Menor","amber"):badge("Adulto","blue")}</td><td style="font-size:12px">${s.tutor?esc(s.tutor.nombre):"—"}<div style="color:var(--muted)">+${esc(s.canal2)}</div></td><td>${esc(s.nivel||"—")} ${s.grupo?badge(s.grupo,"blue"):""}</td><td>${s.beca?badge(s.beca.tipo==="total"?"Beca 100%":"Beca "+s.beca.pct+"%","violet"):badge("Regular","gray")}</td><td>${deuda>0?`<span style="color:var(--red);font-weight:700">${money(deuda)}</span>`:badge("Al día","green")}</td><td><button class="btn btn-g btn-sm" data-action="edit-student" data-id="${s.id}">${icon("edit")}</button> <button class="btn btn-d btn-sm" data-action="del-student" data-id="${s.id}">${icon("trash")}</button></td></tr>`}).join("")||`<tr><td colspan="9"><div class="empty">${icon("search")}<br>Sin resultados.</div></td></tr>`;
+}
+function studentForm(s){
+  const e=s||{nombres:"",apellidos:"",dni:"",edad:"",canal1:"",canal2:"",tutor:{nombre:"",dni:"",relacion:"Madre",telefono:"",email:""},beca:null,nivel:"",grupo:""};
+  return `<form id="frm-student" data-id="${s?s.id:""}">
+   <div class="frow"><div class="field"><label>Nombres *</label><input name="nombres" required value="${esc(e.nombres)}"></div><div class="field"><label>Apellidos *</label><input name="apellidos" required value="${esc(e.apellidos)}"></div></div>
+   <div class="frow"><div class="field"><label>DNI *</label><input name="dni" required value="${esc(e.dni)}"></div><div class="field"><label>Edad *</label><input name="edad" type="number" min="5" max="99" required value="${e.edad}"></div></div>
+   <div class="frow"><div class="field"><label>Canal 1 · WhatsApp estudiante *</label><input name="canal1" required placeholder="519XXXXXXXX" value="${esc(e.canal1)}"></div><div class="field"><label>Canal 2 · WhatsApp pagador/tutor *</label><input name="canal2" required placeholder="519XXXXXXXX" value="${esc(e.canal2)}"></div></div>
+   <div class="frow"><div class="field"><label>Nivel</label><select name="nivel"><option value="">—</option><option value="Básico" ${e.nivel==="Básico"?"selected":""}>Básico</option><option value="Intermedio" ${e.nivel==="Intermedio"?"selected":""}>Intermedio</option><option value="Avanzado" ${e.nivel==="Avanzado"?"selected":""}>Avanzado</option></select></div><div class="field"><label>Grupo (letra)</label><input name="grupo" value="${esc(e.grupo||"")}" placeholder="A, B, C..."></div></div>
+   <div id="tutor-block" style="${e.edad>=18?"display:none":""}"><div class="frow"><div class="field"><label>Nombre del tutor legal</label><input name="tutorNombre" value="${esc(e.tutor?.nombre||"")}"></div><div class="field"><label>DNI del tutor</label><input name="tutorDni" value="${esc(e.tutor?.dni||"")}"></div></div>
+   <div class="frow"><div class="field"><label>Relación</label><select name="tutorRel"><option>Madre</option><option>Padre</option><option>Apoderado</option></select></div><div class="field"><label>Email del tutor</label><input name="tutorEmail" type="email" value="${esc(e.tutor?.email||"")}"></div></div></div>
+   <div class="frow"><div class="field"><label>Beca (solo mensualidad)</label><select name="beca"><option value="">Sin beca</option><option value="total" ${e.beca?.tipo==="total"?"selected":""}>Total 100%</option><option value="parcial" ${e.beca?.tipo==="parcial"?"selected":""}>Parcial 50%</option></select></div><div class="field"><label>Ciclo</label><input name="ciclo" value="2027-I"></div></div>
+  </form>`;
+}
+function vAdminSalones(){
+  return head("Salones y Grupos","8 patrones de horario · grupos A, B, C por patrón",`<button class="btn btn-g" data-action="new-course">${icon("plus")} Curso</button><button class="btn btn-p" data-action="new-group">${icon("plus")} Grupo</button>`)+
+  `<div class="note" style="margin-bottom:14px"><b>Patrones disponibles:</b> ${PATRONES.map(p=>p.nombre).join(" · ")}</div>
+  <div class="table-wrap"><table><thead><tr><th>Grupo</th><th>Curso</th><th>Patrón</th><th>Horario</th><th>Sesiones</th><th>Docente</th><th>Matriculados</th><th></th></tr></thead><tbody>
+  ${S.groups.map(g=>{const patron=PATRONES.find(p=>p.id===g.patronId);return `<tr><td><b>${esc(g.nombre)}</b><div style="font-size:11px;color:var(--muted)">${esc(g.sede)} · ${esc(g.aula)}</div></td><td>${esc(course(g.courseId).siglas)}</td><td>${patron?patron.nombre:"—"}</td><td>${patron?patron.dias.map(d=>DIAS[d]).join(" + "):""} · ${patron?ftime(patron.hi)+"–"+ftime(patron.hf):""}</td><td>${g.numSesiones} <span style="color:var(--muted)">(máx ${maxFaltas(g)} faltas)</span></td><td>${esc((S.users.find(u=>u.id===g.docenteId)||{}).name||"")}</td><td>${S.enrollments.filter(e=>e.groupId===g.id&&e.estado==="activa").length}</td><td><button class="btn btn-b btn-sm" data-action="enroll" data-id="${g.id}">${icon("plus")} Matricular</button> <button class="btn btn-d btn-sm" data-action="del-group" data-id="${g.id}">${icon("trash")}</button></td></tr>`}).join("")}
+  </tbody></table></div>`;
+}
+function vAdminLeads(){
+  const q=(ui.pipeQ||"").toLowerCase();
+  const estF=ui.pipeEstado||"todos";
+  const colF=ui.pipeColegio||"todos";
+  const carF=ui.pipeCarrera||"todas";
+  const colegios=[...new Set(S.leads.map(l=>l.colegio).filter(Boolean))].sort();
+  const carreras=[...new Set(S.leads.map(l=>l.carrera).filter(Boolean))].sort();
+  let l=S.leads.filter(x=>{const mQ=!q||(x.nombres+" "+x.apellidos+" "+x.celular+" "+(x.dni||"")).toLowerCase().includes(q);const mE=estF==="todos"||x.estado===estF;const mC=colF==="todos"||x.colegio===colF;const mR=carF==="todas"||x.carrera===carF;return mQ&&mE&&mC&&mR});
+  l.sort((a,b)=>{const orden={interesado:0,matriculable:1,nuevo:2,contactado:3,en_seguimiento:4,pendiente_doc:5,no_contactable:6,perdido:7};return(orden[a.estado]||9)-(orden[b.estado]||9)});
+  return head("Pipeline de Leads","Gestión de prospectos · importación desde Excel",`<label class="btn btn-p" style="cursor:pointer">${icon("up")} Importar Excel<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importLeadsFromExcel(this)"></label><button class="btn btn-g" data-action="export-leads">${icon("down")} Exportar</button><button class="btn btn-b" data-action="new-lead">${icon("plus")} Lead manual</button>`)+
+  `<div class="toolbar"><div class="search">${icon("search")}<input placeholder="Buscar nombre, celular, DNI..." value="${esc(ui.pipeQ||"")}" oninput="ui.pipeQ=this.value;render()"></div>
+   <select class="ctl" onchange="ui.pipeEstado=this.value;render()"><option value="todos" ${estF==="todos"?"selected":""}>Todos los estados</option><option value="nuevo" ${estF==="nuevo"?"selected":""}>Nuevo</option><option value="contactado" ${estF==="contactado"?"selected":""}>Contactado</option><option value="interesado" ${estF==="interesado"?"selected":""}>Interesado</option><option value="no_contactable" ${estF==="no_contactable"?"selected":""}>No contactable</option><option value="matriculado" ${estF==="matriculado"?"selected":""}>Matriculado</option></select>
+   <select class="ctl" onchange="ui.pipeColegio=this.value;render()"><option value="todos" ${colF==="todos"?"selected":""}>Todos los colegios</option>${colegios.map(c=>`<option value="${esc(c)}" ${colF===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
+   <select class="ctl" onchange="ui.pipeCarrera=this.value;render()"><option value="todas" ${carF==="todas"?"selected":""}>Todas las carreras</option>${carreras.map(c=>`<option value="${esc(c)}" ${carF===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Lead</th><th>Celular</th><th>DNI</th><th>Colegio/Sec</th><th>Carrera</th><th>Origen</th><th>Estado</th><th>Contactos</th><th>Acciones</th></tr></thead><tbody>
+  ${l.map(x=>{const badgeCls=x.estado==="interesado"?"b-green":x.estado==="matriculado"?"b-violet":x.estado==="no_contactable"?"b-gray":x.estado==="nuevo"?"b-blue":"b-amber";const dias=x.ultimoContacto?Math.floor((Date.now()-new Date(x.ultimoContacto))/86400000):null;
+   return `<tr><td><b>${esc(x.nombres)} ${esc(x.apellidos)}</b></td><td style="font-family:monospace">${esc(x.celular)}</td><td>${esc(x.dni||"—")}</td><td><small>${esc(x.colegio||"—")} · ${esc(x.seccion||"")}</small></td><td><span class="badge b-teal">${esc(x.carrera||"—")}</span></td><td>${esc(x.origen||"—")}</td><td><span class="badge ${badgeCls}">${x.estado.replace("_"," ")}</span></td><td style="text-align:center"><b>${x.intentos||0}</b>${dias!==null?`<div style="font-size:10px;color:var(--muted)">hace ${dias}d</div>`:""}</td><td style="white-space:nowrap"><button class="btn btn-w btn-sm" data-action="contact-lead" data-id="${x.id}">${icon("phone")} Contacto</button> <button class="btn btn-p btn-sm" data-action="convert-lead" data-id="${x.id}">${icon("users")} Matricular</button></td></tr>`}).join("")||`<tr><td colspan="9"><div class="empty">Sin leads. Importa un Excel o agrega manualmente.</div></td></tr>`}
+  </tbody></table></div>`;
+}
+function importLeadsFromExcel(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=(e)=>{
+    try{
+      const wb=XLSX.read(e.target.result,{type:"array"});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{defval:""});
+      let added=0,dup=0,skip=0;
+      const estAuto=(obs,carr)=>{
+        const o=String(obs||"").toUpperCase(),c=String(carr||"").toUpperCase();
+        if(/APAGADO|NO CONTESTA|NO ATEND|BLOQUE/.test(o))return{estado:"no_contactable",intentos:1};
+        if(/QUIERE|INTERES|MEDICINA|MECATRON|GASTRONOM|COSMETOLOG|ROBOTICA|DISEÑO/.test(o))return{estado:"interesado",intentos:1};
+        if(c&&!/AUN NO|NO ME DECIDO|INDEC/.test(c))return{estado:"contactado",intentos:1};
+        return{estado:"nuevo",intentos:0};
+      };
+      rows.forEach(row=>{
+        const nom=String(row.Nombres||row.nombres||"").trim();
+        const ape=String(row.Apellidos||row.apellidos||"").trim();
+        const cel=String(row["Celular postulante"]||row.Celular||row.celular||"").replace(/\D/g,"");
+        if(!nom||!cel||cel.length<9){skip++;return;}
+        if(S.leads.some(l=>l.celular===cel)){dup++;return;}
+        const dniRaw=String(row["N° documento"]||row.DNI||row.dni||"").trim();
+        const dni=(/^\d{8}$/.test(dniRaw))?dniRaw:"";
+        const obs=String(row.Observacion||row["OBSERVACION JENNY"]||"").trim();
+        const carr=String(row.Carrera||row.carrera||"").trim();
+        const ea=estAuto(obs,carr);
+        S.leads.push({id:uid("ld"),nombres:nom,apellidos:ape,celular:cel,dni:dni,colegio:String(row["Institución educativa"]||row.Colegio||"").trim(),seccion:String(row.Seccion||row.SECCION||"").trim(),carrera:carr||"AUN NO",origen:String(row.Origen||"Excel"),observacion:obs,estado:ea.estado,intentos:ea.intentos,ultimoContacto:ea.intentos?new Date().toISOString():"",notas:ea.intentos?[{fecha:new Date().toISOString(),autor:"Sistema",resultado:ea.estado,texto:obs||"Importado"}]:[],createdAt:Date.now()});
+        added++;
+      });
+      audit("Import leads Excel",added+" nuevos · "+dup+" dup · "+skip+" sin datos");
+      save();render();
+      toast("✅ "+added+" leads · "+dup+" duplicados · "+skip+" sin datos");
+    }catch(err){toast("Excel inválido: "+err.message,"err");}
+  };
+  r.readAsArrayBuffer(f);
+}
+function vAdminTeachers(){
+  return head("Docentes","Tarifario por hora · niveles · bonos por compromiso",`<button class="btn btn-p" data-action="new-teacher">${icon("plus")} Nuevo docente</button>`)+
+  `<div class="grid g2">${S.teachers.map(t=>{const horasDictadas=S.attendance.filter(a=>{const se=session(a.sessionId);return se&&teacher(se.groupId?group(se.groupId).docenteId:"")?.id===t.id}).length;const bonosTotal=t.bonos?t.bonos.reduce((a,b)=>a+b.monto,0):0;
+   return `<div class="card hover"><div class="stripe" style="background:${t.nivel==="VIP"?"var(--grad-accent)":t.nivel==="Senior"?"var(--grad-cool)":"var(--amber)"}}"></div><h3>${esc(t.name)}</h3><div style="margin:8px 0">${badge(t.nivel,t.nivel==="VIP"?"rose":t.nivel==="Senior"?"blue":"amber")} <span style="font-size:12px;color:var(--muted)">Tarifa: ${money(t.tarifaHora)}/h</span></div><div style="font-size:12px;color:var(--muted);margin-bottom:10px">Horas dictadas: <b>${horasDictadas}h</b> · Bonos: <b>${money(bonosTotal)}</b></div><div style="font-size:12px;color:var(--muted);margin-bottom:10px">Justificaciones: <b>${t.justificacionesUsadas||0}/${t.justificaciones||3}</b> este mes</div><div style="display:flex;gap:8px"><button class="btn btn-b btn-sm" data-action="edit-teacher" data-id="${t.id}">${icon("edit")} Editar</button><button class="btn btn-g btn-sm" data-action="add-bonus" data-id="${t.id}">${icon("plus")} Bono</button></div></div>`}).join("")}</div>`;
+}
+function vAdminPagos(){
+  const hoy=today();
+  let list=S.payments.map(p=>({...p,venc:p.vencimiento}));
+  list.sort((a,b)=>a.venc<b.venc?-1:1);
+  const totalPend=S.payments.filter(p=>p.estado==="pendiente"||p.estado==="vencido").reduce((a,p)=>a+p.monto,0);
+  return head("Pagos y mensualidades","Control de pagos · becas · vouchers",`<button class="btn btn-p" data-action="gen-month">${icon("cash")} Generar mensualidades</button>`)+
+  `<div class="grid g4" style="margin-bottom:16px">
+    <div class="card"><div class="kpi"><span class="ico" style="background:var(--grad-accent)">${icon("cash","lg")}</span><div><div class="num" style="color:var(--red)">${money(totalPend)}</div><div class="lbl">Por cobrar</div></div></div></div>
+    <div class="card"><div class="kpi"><span class="ico" style="background:var(--grad-cool)">${icon("check","lg")}</span><div><div class="num">${S.payments.filter(p=>p.estado==="pagado").length}</div><div class="lbl">Pagados</div></div></div></div>
+    <div class="card"><div class="kpi"><span class="ico" style="background:linear-gradient(120deg,#8b5cf6,#f43f5e)">${icon("users","lg")}</span><div><div class="num">${S.payments.filter(p=>p.estado==="beca").length}</div><div class="lbl">Beca</div></div></div></div>
+    <div class="card"><div class="kpi"><span class="ico" style="background:linear-gradient(120deg,#ffb020,#ff7a45)">${icon("clock","lg")}</span><div><div class="num">${S.payments.filter(p=>p.estado==="vencido").length}</div><div class="lbl">Vencidos</div></div></div></div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Estudiante</th><th>Concepto</th><th>Monto</th><th>Vence</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+  ${list.map(p=>{const s=student(p.studentId);const isV=p.estado==="pendiente"&&p.venc<hoy;const style=isV?'style="background:#fff5f4"':"";
+   return `<tr ${style}><td><strong>${esc(s?s.nombres+" "+s.apellidos:"—")}</strong><div style="font-size:11px;color:var(--muted)">DNI: ${esc(s?s.dni:"—")}</div></td><td>${badge(p.concepto==="mensualidad"?"Mensualidad":"FUT",p.concepto==="mensualidad"?"blue":"violet")}</td><td><b>${money(p.monto)}</b></td><td style="color:${isV?"var(--red)":"var(--muted)"};font-weight:${isV?700:400}">${fdate(p.venc)}</td><td>${payBadge(p.estado)}</td><td>${p.estado!=="pagado"&&p.estado!=="beca"?`<button class="btn btn-ok btn-sm" data-action="pay-mark" data-id="${p.id}">${icon("check")} Marcar pagado</button>`:""}</td></tr>`}).join("")}
+  </tbody></table></div>`;
+}
+function vAdminCarnet(){
+  return head("Carnet QR","Identificación digital · DNI como identificador único",``)+
+  `<div class="grid g2">
+    <div class="card"><h3 style="margin-bottom:12px">📱 Generar carnet digital</h3>
+      <div class="field"><label>Estudiante</label><select id="carnet-student" onchange="renderCarnet()">${S.students.map(s=>`<option value="${s.id}">${esc(s.nombres)} ${esc(s.apellidos)} (${esc(s.dni)})</option>`).join("")}</select></div>
+      <div id="carnet-preview"></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-b" data-action="print-carnet">${icon("print")} Imprimir</button><button class="btn btn-g" data-action="download-carnet">${icon("down")} Descargar PNG</button></div>
+    </div>
+    <div class="card"><h3 style="margin-bottom:12px">📋 Instrucciones</h3>
+      <div class="note"><b>El QR contiene:</b> El DNI del estudiante codificado.</div>
+      <div class="note" style="margin-top:8px"><b>Uso:</b> El estudiante muestra el carnet (impreso o en celular) en la puerta. Isabel escanea y ve alertas de pago <b>en privado</b> (el estudiante no ve nada).</div>
+      <div class="note" style="margin-top:8px"><b>Formato:</b> Aproximadamente 8.5cm x 5.4cm (tamaño tarjeta de crédito).</div>
+    </div>
+  </div>`;
+}
+function renderCarnet(){
+  const sid=$("#carnet-student")?.value;if(!sid)return;
+  const s=student(sid);if(!s)return;
+  const qrData="GT-CARNET|"+s.dni+"|"+s.codigo;
+  const qrSvg=qrSVG(qrData);
+  $("#carnet-preview").innerHTML=`<div style="background:linear-gradient(135deg,var(--grad-hero));border-radius:12px;padding:16px;color:#fff;max-width:340px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-family:var(--font-d);font-weight:700;font-size:14px">GRUPO TALENTH</div><div style="font-size:10px;opacity:.8">Campus 2027</div></div>
+    <div style="display:flex;gap:12px;align-items:center">${avatar(s.nombres+" "+s.apellidos,"width:56px;height:56px;font-size:18px;border-radius:14px;border:2px solid #fff")}<div><div style="font-size:15px;font-weight:700">${esc(s.nombres)} ${esc(s.apellidos)}</div><div style="font-size:11px;opacity:.8">DNI: ${esc(s.dni)}</div><div style="font-size:11px;opacity:.8">${esc(s.codigo)} · ${esc(s.nivel||"—")}</div></div></div>
+    <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><div class="qr-box" style="background:#fff;padding:6px;border-radius:8px">${qrSvg}</div><div style="font-size:9px;opacity:.7;text-align:right">Presentar en puerta<br>Identificación digital</div></div>
+  </div>`;
+}
+function qrSVG(text){
+  try{if(window.qrcode){const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount();let cells="";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))cells+=`<rect x="${c}" y="${r}" width="1" height="1"/>`;return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><g fill="#0a1b2e">${cells}</g></svg>`;}}catch(e){}
+  return `<div style="width:100px;height:100px;display:grid;place-items:center;background:#f4f8fc;border-radius:8px;font-size:9px;color:var(--muted);text-align:center;padding:6px">QR: ${esc(text.slice(0,20))}</div>`;
+}
+function vAdminReportes(){
+  const sid=ui.reportStudent||S.students[0]?.id;
+  const ens=S.enrollments.filter(e=>e.studentId===sid&&e.estado==="activa");
+  return head("Reportes","Récord de asistencia y notas por estudiante",`<select class="ctl" id="rep-student">${S.students.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(s.nombres)} ${esc(s.apellidos)}</option>`).join("")}</select><button class="btn btn-g" data-action="export-csv">${icon("down")} CSV</button>`)+
+  ens.map(e=>{const g=group(e.groupId),r=record(sid,e.groupId);
+   return `<div class="card" style="margin-bottom:16px"><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><div style="width:80px;height:80px;border-radius:50%;background:${r.okF?"var(--green)":"var(--red)"};display:grid;place-items:center;color:#fff;font-family:var(--font-d);font-weight:700;font-size:22px">${r.pct}%</div><div><h3>${esc(course(g.courseId).nombre)}</h3><div style="font-size:12px;color:var(--muted)">${esc(g.nombre)} · ${r.asist} de ${r.cerradas} sesiones · ${r.faltas} faltas (máx ${r.max})</div><div style="margin-top:6px">${r.habilitado?badge("Habilitado","green"):badge("No habilitado","red")} ${badge("Promedio "+(r.prom??"—"),"blue")}</div></div></div></div>`}).join("")||`<div class="empty">Sin matrículas activas.</div>`;
+}
+function vAdminAudit(){
+  return head("Auditoría","Registro de cambios · solo Super ve esto",``)+
+  `<div class="card">${S.audit.map(a=>`<div style="font-size:12px;padding:10px 0;border-bottom:1px solid #edf2f8"><b>${esc(a.accion)}</b> · ${esc(a.user)}<div style="color:var(--muted);margin-top:4px">${esc(a.detalle)} · ${new Date(a.ts).toLocaleString("es-PE")}</div></div>`).join("")||`<div class="empty">Sin registros.</div>`}</div>`;
+}
+function vAdminConfig(){
+  return head("Configuración","Parámetros operativos v8.0",``)+
+  `<div class="grid g2"><div class="card"><h3 style="margin-bottom:12px">Notificaciones</h3>
+   <div class="field"><label>Número dedicado de notificaciones (WhatsApp)</label><input class="ctl" id="cfg-number" value="${esc(S.config.notifyNumber)}" style="width:100%"></div>
+   <div class="field"><label>Hora de corte pre-clase</label><input class="ctl" id="cfg-cutoff" type="number" min="0" max="23" value="${S.config.cutoffHour}" style="width:100%"></div>
+   <button class="btn btn-b" data-action="save-config">${icon("check")} Guardar</button></div>
+   <div class="card"><h3 style="margin-bottom:12px">Aranceles</h3>
+   ${Object.entries(S.config.aranceles).map(([k,v])=>`<div class="field"><label>${k}</label><input class="ctl arancel-item" data-k="${k}" type="number" value="${v}" style="width:100%"></div>`).join("")}
+   <button class="btn btn-b" data-action="save-aranceles">${icon("check")} Guardar aranceles</button></div>
+   <div class="card"><h3 style="margin-bottom:12px">Sistema</h3>
+   <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Datos en localStorage. Restablecer vuelve al estado inicial.</p>
+   <button class="btn btn-d" data-action="reset-demo">${icon("undo")} Restablecer demo</button></div></div>`;
+}
+
+/* ============================== DOCENTE VIEWS ============================== */
+function vDocHoy(){
+  const doc=ui.persona;
+  const mine=S.sessions.filter(se=>group(se.groupId)?.docenteId===doc&&se.fecha===today());
+  return head("Hoy, "+fdate(today()),"Tus sesiones · check-in automático",``)+
+  (mine.length?`<div class="timeline">${mine.map(se=>{const g=group(se.groupId);const en=S.enrollments.filter(e=>e.groupId===g.id);const checked=en.filter(e=>attFor(se.id,e.studentId)).length;
+   return `<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:14px;align-items:center"><div style="font-family:var(--font-d);font-weight:700;font-size:15px;width:64px">${ftime(se.hi)}<div style="font-size:11px;color:var(--muted)">${ftime(se.hf)}</div></div><div style="flex:1"><div style="font-weight:700">${esc(course(g.courseId).nombre)}</div><div style="font-size:12px;color:var(--muted)">${esc(g.nombre)} · ${esc(g.aula)} · ${checked}/${en.length} check-in</div></div>${se.estado==="programada"?badge("Programada","gray"):se.estado==="en_curso"?badge("En curso","blue"):badge("Cerrada","green")}</div>${se.estado==="programada"?`<button class="btn btn-b btn-sm" data-action="open-session" data-id="${se.id}">${icon("play")} Abrir</button>`:""}</div>`}).join("")}</div>`:`<div class="card"><div class="empty">${icon("sun")}<br>No tienes sesiones hoy.</div></div>`)+
+  `<div class="grid g3" style="margin-top:16px"><div class="card"><div class="kpi"><span class="ico" style="background:var(--grad-cool)">${icon("book","lg")}</span><div><div class="num">${S.groups.filter(g=>g.docenteId===doc).length}</div><div class="lbl">Grupos asignados</div></div></div></div><div class="card"><div class="kpi"><span class="ico" style="background:var(--grad-accent)">${icon("video","lg")}</span><div><div class="num">${S.activities.filter(a=>{const se=session(a.sessionId);return se&&se.fecha>=today()&&group(se.groupId)?.docenteId===doc&&a.pre.completadoEn}).length}</div><div class="lbl">Actividades completas</div></div></div></div></div>`;
+}
+function vDocGrupos(){
+  const doc=ui.persona;
+  return head("Mis grupos","Cumplimiento y progreso por grupo",``)+
+  `<div class="grid g2">${S.groups.filter(g=>g.docenteId===doc).map(g=>{const en=S.enrollments.filter(e=>e.groupId===g.id);const next=groupSessions(g.id).find(s=>s.fecha>=today());
+   return `<div class="card hover"><div class="stripe" style="background:${course(g.courseId).color}"></div><h3>${esc(g.nombre)}</h3><div style="font-size:12px;color:var(--muted);margin:6px 0">${esc(course(g.courseId).nombre)} · ${PATRONES.find(p=>p.id===g.patronId)?.nombre||""}</div><div style="display:flex;gap:10px;align-items:center;margin:10px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--primary);display:grid;place-items:center;color:#fff;font-family:var(--font-d);font-weight:700;font-size:18px">${en.length}</div><div style="font-size:12px;color:var(--muted)">estudiantes matriculados<br><b style="color:var(--ink)">${next?fdate(next.fecha):"Módulo completo"}</b></div></div></div>`}).join("")}</div>`;
+}
+function vDocActividades(){
+  const doc=ui.persona;
+  const ses=S.sessions.filter(se=>group(se.groupId)?.docenteId===doc&&se.fecha>=today()).sort((a,b)=>a.fecha<b.fecha?-1:1);
+  return head("Actividades","Seguimiento de sesiones",``)+
+  ses.map(se=>{const g=group(se.groupId);const en=S.enrollments.filter(e=>e.groupId===g.id);
+   return `<div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:10px">${esc(g.nombre)} · ${fdate(se.fecha)}</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${en.map(e=>{const st=student(e.studentId);const ac=actFor(se.id,st.id);return `<span class="badge ${ac?.pre.completadoEn?"b-green":"b-amber"}">${esc(st.nombres)} ${ac?.pre.completadoEn?"✓":"pendiente"}</span>`}).join("")}</div></div>`}).join("")||`<div class="empty">Sin sesiones próximas.</div>`;
+}
+
+/* ============================== ESTUDIANTE VIEWS ============================== */
+function vEstInicio(){
+  const sid=ui.student,st=student(sid);
+  const my=S.enrollments.filter(e=>e.studentId===sid&&e.estado==="activa");
+  const todaySes=S.sessions.filter(se=>se.fecha===today()&&my.some(e=>e.groupId===se.groupId));
+  const pay=S.payments.find(p=>p.studentId===sid&&["pendiente","por_vencer","vencido"].includes(p.estado));
+  return `<div class="card" style="background:var(--grad-hero);color:#fff;margin-bottom:18px"><h2>Hola, ${esc(st.nombres)} 👋</h2><p style="color:#bcd3e8">${fdateLong(today())} · Programa Callao con Futuro</p>
+   ${pay?`<div style="margin-top:14px;padding:12px;background:rgba(255,255,255,.1);border-radius:10px"><b>${pay.concepto==="mensualidad"?"Mensualidad":"Trámite"}</b> · ${money(pay.monto)}<div style="font-size:11px;color:#bcd3e8">Vence ${fdate(pay.venc)}</div></div>`:`<div style="margin-top:14px;padding:12px;background:rgba(22,163,74,.2);border-radius:10px">${icon("check")} Estás al día en tus pagos.</div>`}</div>
+  <h3 style="margin:0 0 10px">Hoy · ${fdate(today())}</h3>
+  ${todaySes.length?`<div style="margin-bottom:18px">${todaySes.map(se=>{const g=group(se.groupId);const a=attFor(se.id,sid);
+   return `<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:14px;align-items:center"><div style="font-family:var(--font-d);font-weight:700;font-size:15px">${ftime(se.hi)}<div style="font-size:11px;color:var(--muted)">${ftime(se.hf)}</div></div><div style="flex:1"><div style="font-weight:700">${esc(course(g.courseId).nombre)}</div><div style="font-size:12px;color:var(--muted)">${esc(g.nombre)} · ${esc(g.aula)}</div></div>${a?attBadge(a.estado):badge("Programada","gray")}</div></div>`}).join("")}</div>`:`<div class="card" style="margin-bottom:18px"><div class="empty">${icon("sun")}<br>Sin clases hoy.</div></div>`}
+  <h3 style="margin:0 0 10px">Mis cursos</h3>
+  <div class="grid g2">${my.map(e=>{const g=group(e.groupId),c=course(g.courseId),r=record(sid,g.id);
+   return `<div class="card hover"><div class="stripe" style="background:${c.color}"></div><h3>${esc(c.nombre)}</h3><div style="font-size:12px;color:var(--muted);margin:6px 0">${esc(g.nombre)}</div><div style="display:flex;gap:16px;align-items:center;margin:12px 0"><div style="width:64px;height:64px;border-radius:50%;background:${r.okF?"var(--green)":"var(--red)"};display:grid;place-items:center;color:#fff;font-family:var(--font-d);font-weight:700;font-size:18px">${r.pct}%</div><div style="font-size:12.5px"><div>Promedio: <b>${r.prom??"—"}</b></div><div>Faltas: <b>${r.faltas}/${r.max}</b></div></div></div></div>`}).join("")}</div>`;
+}
+function vEstCursos(){
+  const sid=ui.student;
+  const my=S.enrollments.filter(e=>e.studentId===sid&&e.estado==="activa");
+  return head("Mis cursos","Progreso, notas y asistencia",``)+
+  `<div class="grid g2">${my.map(e=>{const g=group(e.groupId),c=course(g.courseId),r=record(sid,g.id);const next=groupSessions(g.id).find(s=>s.fecha>=today());
+   return `<div class="card hover"><div class="stripe" style="background:${c.color}"></div><div style="display:flex;justify-content:space-between;gap:10px"><h3>${esc(c.nombre)}</h3>${badge(g.sede==="Virtual"?"Remoto":"Presencial",g.sede==="Virtual"?"violet":"amber")}</div><div style="font-size:12px;color:var(--muted);margin:6px 0">${esc(g.nombre)} · ${PATRONES.find(p=>p.id===g.patronId)?.nombre||""}</div><div style="display:flex;gap:16px;align-items:center;margin:12px 0"><div style="width:64px;height:64px;border-radius:50%;background:${r.okF?"var(--green)":"var(--red)"};display:grid;place-items:center;color:#fff;font-family:var(--font-d);font-weight:700;font-size:18px">${r.pct}%</div><div style="font-size:12.5px"><div>Promedio: <b>${r.prom??"En progreso"}</b></div><div>Faltas: <b>${r.faltas}/${r.max}</b></div><div style="margin-top:6px">${r.habilitado?badge("Habilitado","green"):badge("En riesgo","amber")}</div></div></div><div style="font-size:12px;color:var(--muted);margin-bottom:10px">${icon("cal")} Próxima: <b>${next?fdate(next.fecha):"—"}</b></div></div>`}).join("")}</div>`;
+}
+function vEstPagos(){
+  const sid=ui.student;
+  const ps=S.payments.filter(p=>p.studentId===sid);
+  return head("Pagos","Mensualidad y trámites",``)+
+  ps.map(p=>`<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="avatar" style="background:${p.concepto==="mensualidad"?"var(--primary)":"var(--violet)"}">${icon(p.concepto==="mensualidad"?"cash":"fut")}</span><div style="flex:1"><b>${p.concepto==="mensualidad"?"Mensualidad · "+esc(group(p.refId)?.nombre||""):"Trámite"}</b><div style="font-size:12px;color:var(--muted)">Vence ${fdate(p.venc)} · ${money(p.monto)}</div></div>${payBadge(p.estado)}</div></div>`).join("")||`<div class="empty">Sin pagos registrados.</div>`;
+}
+function vEstPerfil(){
+  const sid=ui.student,st=student(sid);
+  return head("Perfil y carnet","Identidad digital del estudiante",``)+
+  `<div class="grid g2"><div class="card" style="text-align:center"><div class="stripe" style="background:var(--grad-cool)"></div>${avatar(st.nombres+" "+st.apellidos,"width:64px;height:64px;font-size:22px;border-radius:18px;margin:8px auto")}<h3 style="margin-top:10px">${esc(st.nombres)} ${esc(st.apellidos)}</h3><div style="color:var(--muted);font-size:12px;margin-bottom:12px">${esc(st.codigo)} · DNI ${esc(st.dni)}</div><div style="background:#fff;padding:10px;border-radius:12px;display:inline-block">${qrSVG("GT-CARNET|"+st.dni+"|"+st.codigo)}</div><div style="font-size:11px;color:var(--muted);margin-top:8px">Presenta este QR en el kiosco de ingreso.</div>${st.beca?`<div style="margin-top:10px">${badge("Beca "+(st.beca.tipo==="total"?"100%":st.beca.pct+"%")+" · solo mensualidad","violet")}</div>`:""}</div>
+  <div class="card"><h3 style="margin-bottom:10px">Canales autorizados</h3><div style="font-size:13px;margin-bottom:8px">${icon("phone")} Canal 1 (estudiante): <b>+${esc(st.canal1)}</b></div><div style="font-size:13px;margin-bottom:12px">${icon("phone")} Canal 2 (pagador/tutor): <b>+${esc(st.canal2)}</b></div>${st.tutor?`<div class="note" style="margin-top:12px">${icon("users")} Tutor: <b>${esc(st.tutor.nombre)}</b> (${esc(st.tutor.relacion)})</div>`:""}</div></div>`;
+}
+
+/* ============================== ROUTER ============================== */
+function route(){
+  const h=location.hash||"#/"+(ui.role==="super"?"super":ui.role==="admin"?"admin":ui.role==="docente"?"docente":"est");
+  const p=h.replace("#/","").split("/");
+  let content="";
+  if(ui.role==="super"||ui.role==="admin"){
+    const prefix=ui.role==="super"?"super":"admin";
+    if(p[1]==="estudiantes")content=vAdminEst();
+    else if(p[1]==="leads")content=vAdminLeads();
+    else if(p[1]==="salones")content=vAdminSalones();
+    else if(p[1]==="docentes")content=vAdminTeachers();
+    else if(p[1]==="pagos")content=vAdminPagos();
+    else if(p[1]==="carnet")content=vAdminCarnet();
+    else if(p[1]==="reportes")content=vAdminReportes();
+    else if(p[1]==="auditoria")content=vAdminAudit();
+    else if(p[1]==="config")content=vAdminConfig();
+    else content=vAdminDash();
+  } else if(ui.role==="docente"){
+    if(p[1]==="grupos")content=vDocGrupos();
+    else if(p[1]==="actividades")content=vDocActividades();
+    else content=vDocHoy();
+  } else {
+    if(p[1]==="cursos")content=vEstCursos();
+    else if(p[1]==="pagos")content=vEstPagos();
+    else if(p[1]==="perfil")content=vEstPerfil();
+    else content=vEstInicio();
+  }
+  shell(content,h);
+  bindDynamic();
+  if(h.includes("/carnet"))setTimeout(renderCarnet,100);
+}
+function render(){save();route();}
+
+/* ============================== ACTIONS ============================== */
+function bindDynamic(){
+  const q=$("#est-q");if(q){q.addEventListener("input",()=>{ui.estQ=q.value;ui.estPage=0;const tbody=$("#est-tbody");if(tbody)tbody.innerHTML=estBody(estRows().slice(ui.estPage*50,(ui.estPage+1)*50));const cnt=$("#est-count");if(cnt){const list=estRows();cnt.textContent=list.length+" registros · Página "+(ui.estPage+1)+" de "+Math.ceil(list.length/50||1);}});}
+  const f=$("#est-filter");if(f)f.addEventListener("change",()=>{ui.estFilter=f.value;ui.estPage=0;render();});
+  const rs=$("#rep-student");if(rs)rs.addEventListener("change",()=>{ui.reportStudent=rs.value;render();});
+}
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-action]");if(!el)return;
+  const a=el.dataset.action,id=el.dataset.id;
+  if(a==="role"){ui.role=el.dataset.role;if(ui.role==="docente"&&!S.users.find(u=>u.id===ui.persona&&u.role==="docente"))ui.persona="u-doc1";location.hash=ui.role==="super"?"#/super":ui.role==="admin"?"#/admin":ui.role==="docente"?"#/docente":"#/est";render();return;}
+  if(a==="close-modal"){closeModal();return;}
+  if(a==="persona"){ui.persona=el.value;render();return;}
+  if(a==="student-sel"){ui.student=el.value;render();return;}
+  if(a==="new-student"){openModal("Nuevo estudiante",studentForm(null),`<button class="btn btn-g" data-action="close-modal">Cancelar</button><button class="btn btn-p" data-action="submit-student">${icon("check")} Registrar</button>`);return;}
+  if(a==="edit-student"){e.stopPropagation();const s=student(id);openModal("Editar estudiante",studentForm(s),`<button class="btn btn-g" data-action="close-modal">Cancelar</button><button class="btn btn-p" data-action="submit-student">${icon("check")} Guardar</button>`);return;}
+  if(a==="submit-student"){
+    const frm=$("#frm-student");if(!frm.reportValidity())return;
+    const fd=new FormData(frm);const edad=+fd.get("edad");
+    if(edad<18&&!fd.get("tutorNombre")){toast("Menores requieren tutor legal.","err");return;}
+    const data={nombres:fd.get("nombres"),apellidos:fd.get("apellidos"),dni:fd.get("dni"),edad,canal1:fd.get("canal1"),canal2:fd.get("canal2"),tutor:edad<18?{nombre:fd.get("tutorNombre"),dni:fd.get("tutorDni"),relacion:fd.get("tutorRel"),telefono:fd.get("canal2"),email:fd.get("tutorEmail")}:null,beca:fd.get("beca")?{tipo:fd.get("beca"),pct:fd.get("beca")==="total"?100:50,ciclo:fd.get("ciclo")}:null,nivel:fd.get("nivel"),grupo:fd.get("grupo"),estado:"activo"};
+    const fid=frm.dataset.id;
+    if(fid){Object.assign(student(fid),data);audit("Editar estudiante",fid);}else{data.id=uid("st");data.codigo="GT-2027-"+String(S.students.length+1).padStart(3,"0");S.students.push(data);audit("Nuevo estudiante",data.codigo);}
+    closeModal();toast(fid?"Estudiante actualizado.":"Estudiante registrado.");render();return;}
+  if(a==="del-student"){e.stopPropagation();const s=student(id);const snap=JSON.stringify(s);const idx=S.students.indexOf(s);
+    S.students.splice(idx,1);S.enrollments=S.enrollments.filter(x=>x.studentId!==id);audit("Eliminar estudiante",id);
+    toast("Estudiante eliminado.","warn",()=>{S.students.splice(idx,0,JSON.parse(snap));});render();return;}
+  if(a==="drawer-student"){const s=student(id);const ens=S.enrollments.filter(x=>x.studentId===s.id);const deuda=S.payments.filter(p=>p.studentId===s.id&&["pendiente","vencido"].includes(p.estado)).reduce((a,p)=>a+p.monto,0);
+    openDrawer(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3>${esc(s.nombres)} ${esc(s.apellidos)}</h3><button class="btn btn-g btn-sm" data-action="close-drawer">${icon("x")}</button></div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px">${avatar(s.nombres+" "+s.apellidos,"width:52px;height:52px;font-size:18px")}<div><b>${esc(s.codigo)}</b><div style="font-size:12px;color:var(--muted)">DNI ${esc(s.dni)} · ${s.edad} años</div></div>${deuda>0?`<span class="badge b-red" style="margin-left:auto">⚠️ ${money(deuda)}</span>`:badge("Al día","green")}</div>
+    ${s.tutor?`<div class="card" style="margin-bottom:12px"><b>Tutor legal</b><div style="font-size:12px;color:var(--muted)">${esc(s.tutor.nombre)} · ${esc(s.tutor.relacion)} · DNI ${esc(s.tutor.dni)}</div><div style="font-size:12px;color:var(--muted)">+${esc(s.tutor.telefono)}</div></div>`:""}
+    <h4 style="margin:12px 0 8px">Matrículas</h4>${ens.map(x=>{const g=group(x.groupId);const r=record(s.id,g.id);return `<div style="display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid #edf2f8"><span>${esc(g.nombre)}</span><span>${r.pct}% · ${r.faltas}F</span></div>`}).join("")||"<p style='font-size:12px;color:var(--muted)'>Sin matrículas.</p>"}
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-b btn-sm" data-action="enroll-pick" data-id="${s.id}">${icon("plus")} Matricular</button><button class="btn btn-g btn-sm" data-action="edit-student" data-id="${s.id}">${icon("edit")} Editar</button></div>`);return;}
+  if(a==="close-drawer"){closeDrawer();return;}
+  if(a==="sort"){const k=el.dataset.k;if(ui.estSort===k)ui.estDir*=-1;else{ui.estSort=k;ui.estDir=1;}ui.estPage=0;render();return;}
+  if(a==="prev-page"){if(ui.estPage>0){ui.estPage--;render();}return;}
+  if(a==="next-page"){ui.estPage++;render();return;}
+  if(a==="new-group"){openModal("Nuevo grupo",`<form id="frm-group"><div class="field"><label>Curso</label><select name="courseId">${S.courses.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join("")}</select></div><div class="field"><label>Patrón de horario</label><select name="patronId">${PATRONES.map(p=>`<option value="${p.id}">${esc(p.nombre)} (${p.sesionesMes} ses/mes)</option>`).join("")}</select></div><div class="field"><label>Letra de grupo</label><select name="letra"><option>A</option><option>B</option><option>C</option></select></div><div class="field"><label>Fecha inicio</label><input name="fecha" type="date" required value="${today()}"></div><div class="field"><label>Docente</label><select name="docente">${S.users.filter(u=>u.role==="docente").map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join("")}</select></div><div class="frow"><div class="field"><label>Sede</label><select name="sede"><option>Callao</option><option>Virtual</option></select></div><div class="field"><label>Aula</label><input name="aula" value="A-201"></div></div><div class="field"><label>Nº sesiones totales</label><input name="num" type="number" value="48" min="1" max="200"></div></form>`,`<button class="btn btn-g" data-action="close-modal">Cancelar</button><button class="btn btn-p" data-action="submit-group">${icon("check")} Crear y generar sesiones</button>`);return;}
+  if(a==="submit-group"){const f=$("#frm-group");if(!f.reportValidity())return;const fd=new FormData(f);
+    const patron=PATRONES.find(p=>p.id===fd.get("patronId"));
+    const g={id:uid("g"),courseId:fd.get("courseId"),patronId:fd.get("patronId"),nombre:course(fd.get("courseId")).siglas+" · "+patron.nombre+" · Grupo "+fd.get("letra"),docenteId:fd.get("docente"),sede:fd.get("sede"),dias:patron.dias,hi:patron.hi,hf:patron.hf,fechaInicio:fd.get("fecha"),numSesiones:+fd.get("num"),aula:fd.get("aula"),letra:fd.get("letra")};
+    S.groups.push(g);
+    let d=g.fechaInicio,n=0,mesActual=1,moduloActual=1;
+    while(n<g.numSesiones&&mesActual<=12){
+      const diasEnMes=new Date(2027,mesActual,0).getDate();
+      const semanasEnMes=Math.ceil(diasEnMes/7);
+      for(let semana=1;semana<=Math.min(semanasEnMes,4);semana++){
+        patron.dias.forEach(diaSemana=>{
+          if(n>=g.numSesiones)return;
+          const primerDiaMes=new Date(2027,mesActual-1,1);
+          const offset=(diaSemana-primerDiaMes.getDay()+7)%7;
+          const diaFecha=1+offset+(semana-1)*7;
+          if(diaFecha>diasEnMes)return;
+          const fecha=new Date(2027,mesActual-1,diaFecha);
+          n++;
+          S.sessions.push({id:"se-"+g.id+"-"+n,groupId:g.id,n,fecha:dstr(fecha),hi:patron.hi,hf:patron.hf,estado:"programada",motivoC:null,cerradaEn:null,modulo:moduloActual});
+        });
+        if(n%patron.sesionesMes===0)moduloActual++;
+      }
+      mesActual++;
+    }
+    audit("Nuevo grupo",g.nombre+" · "+g.numSesiones+" sesiones");closeModal();toast("Grupo creado con "+g.numSesiones+" sesiones.");render();return;}
+  if(a==="del-group"){const g=group(id);S.groups=S.groups.filter(x=>x.id!==id);S.sessions=S.sessions.filter(x=>x.groupId!==id);S.enrollments=S.enrollments.filter(x=>x.groupId!==id);audit("Eliminar grupo",id);toast("Grupo eliminado.","warn");render();return;}
+  if(a==="enroll"||a==="enroll-pick"){
+    const gid=a==="enroll"?id:null;const sid=a==="enroll-pick"?id:null;
+    openModal("Matricular estudiante",`<form id="frm-enroll">${gid?`<input type="hidden" name="gid" value="${gid}">`:`<div class="field"><label>Grupo</label><select name="gid">${S.groups.map(g=>`<option value="${g.id}">${esc(g.nombre)}</option>`).join("")}</select></div>`}${sid?`<input type="hidden" name="sid" value="${sid}">`:`<div class="field"><label>Estudiante</label><select name="sid">${S.students.map(s=>`<option value="${s.id}">${esc(s.nombres)} ${esc(s.apellidos)}</option>`).join("")}</select></div>`}<div class="note">${icon("shield")} El sistema valida automáticamente que no exista cruce de horarios.</div></form>`,`<button class="btn btn-g" data-action="close-modal">Cancelar</button><button class="btn btn-p" data-action="submit-enroll">${icon("check")} Matricular</button>`);return;}
+  if(a==="submit-enroll"){const fd=new FormData($("#frm-enroll"));const sid=fd.get("sid"),gid=fd.get("gid");
+    if(enrolledIn(sid,gid)){toast("Ya está matriculado en este grupo.","warn");return;}
+    const cf=conflict(sid,gid);if(cf){toast("CRUCE DE HORARIO con "+cf.nombre+". Matrícula bloqueada.","err");return;}
+    S.enrollments.push({id:uid("en"),studentId:sid,groupId:gid,estado:"activa",moduloActual:1});
+    groupSessions(gid).forEach(se=>{if(!actFor(se.id,sid))S.activities.push({id:uid("ac"),sessionId:se.id,studentId:sid,pre:{visto:false,quizScore:null,completadoEn:null,tardio:false},post:{score:null,completadoEn:null}});});
+    audit("Matrícula",sid+" → "+gid);closeModal();closeDrawer();toast("Matrícula registrada sin cruces ✓");render();return;}
+  if(a==="pay-mark"){const p=S.payments.find(x=>x.id===id);p.estado="pagado";p.pagadoEn=Date.now();audit("Pago marcado",p.id);toast("Pago registrado.");render();return;}
+  if(a==="gen-month"){let n=0;S.enrollments.filter(e=>e.estado==="activa").forEach(e=>{const st=student(e.studentId);const exists=S.payments.some(p=>p.studentId===e.studentId&&p.concepto==="mensualidad"&&p.refId===e.groupId&&p.vencimiento>=today());if(exists)return;const base=100;const monto=st.beca?(st.beca.tipo==="total"?0:base/2):base;S.payments.push({id:uid("py"),studentId:e.studentId,concepto:"mensualidad",refId:e.groupId,monto,vencimiento:addDays(today(),7),estado:st.beca?"beca":"pendiente",voucher:null,pagadoEn:null});n++;});toast(n?n+" mensualidades generadas.":"Mensualidades ya al día.");render();return;}
+  if(a==="new-lead"){openModal("Nuevo lead",`<form id="frm-lead"><div class="frow"><div class="field"><label>Nombres *</label><input name="nombres" required></div><div class="field"><label>Apellidos *</label><input name="apellidos" required></div></div><div class="frow"><div class="field"><label>Celular *</label><input name="celular" required placeholder="9XXXXXXXX"></div><div class="field"><label>DNI</label><input name="dni"></div></div><div class="frow"><div class="field"><label>Colegio</label><input name="colegio"></div><div class="field"><label>Sección</label><input name="seccion"></div></div><div class="frow"><div class="field"><label>Carrera de interés</label><input name="carrera"></div><div class="field"><label>Origen</label><select name="origen"><option>Campo</option><option>Redes</option><option>Referido</option><option>Charla</option><option>Simulacros</option></select></div></div></form>`,`<button class="btn btn-g" data-action="close-modal">Cancelar</button><button class="btn btn-p" data-action="submit-lead">${icon("check")} Guardar</button>`);return;}
+  if(a==="submit-lead"){const f=$("#frm-lead");if(!f.reportValidity())return;const fd=new FormData(f);const cel=fd.get("celular").replace(/\D/g,"");
+    if(S.leads.some(l=>l.celular===cel)){toast("Ya existe un lead con ese celular.","warn");return;}
+    S.leads.push({id:uid("ld"),nombres:fd.get("nombres"),apellidos:fd.get("apellidos"),celular:cel,dni:fd.get("dni"),colegio:fd.get("colegio"),seccion:fd.get("seccion"),carrera:fd.get("carrera"),origen:fd.get("origen"),estado:"nuevo",intentos:0,ultimoContacto:"",notas:[],observacion:"",createdAt:Date.now()});
+    audit("Nuevo lead",fd.get("nombres")+" "+fd.get("apellidos"));closeModal();toast("Lead creado ✓");render();return;}
+  if(a==="contact-lead"){const l=S.leads.find(x=>x.id===id);if(!l)return;
+    openModal("Registrar contacto · "+esc(l.nombres+" "+l.apellidos),`<div class="note">Se sumará +1 al contador y quedará guardado en el historial.</div><div class="frow"><div class="field"><label>Resultado</label><select id="rc-resultado"><option>Interesado</option><option>No interesado</option><option>No contesta</option><option>Pide info</option><option>En seguimiento</option></select></div><div class="field"><label>Nuevo estado</label><select id="rc-estado"><option value="nuevo">Nuevo</option><option value="contactado">Contactado</option><option value="en_seguimiento">En seguimiento</option><option value="interesado">Interesado</option><option value="no_contactable">No contactable</option><option value="perdido">Perdido</option></select></div></div><div class="field"><label>Nota (qué te dijeron)</label><textarea id="rc-nota" rows="4" placeholder="Ej: Me dijo que está de viaje, volverá en 2 semanas."></textarea></div>`,`<button class="btn btn-g" data-action="close-modal">Cancelar</button><button class="btn btn-p" data-action="save-contact" data-id="${id}">Guardar contacto</button>`);return;}
+  if(a==="save-contact"){const l=S.leads.find(x=>x.id===id);if(!l)return;const res=$("#rc-resultado").value;const est=$("#rc-estado").value;const txt=$("#rc-nota").value.trim();if(!txt){toast("Escribe al menos una nota","warn");return;}
+    if(!l.notas)l.notas=[];l.notas.push({fecha:new Date().toISOString(),autor:personaName(),resultado:res,texto:txt});l.intentos=(l.intentos||0)+1;l.ultimoContacto=new Date().toISOString();l.estado=est;
+    audit("Lead contacto",l.nombres+" "+l.apellidos+" · "+res);closeModal();toast("Contacto registrado · total "+l.intentos+" toques");render();return;}
+  if(a==="convert-lead"){const l=S.leads.find(x=>x.id===id);if(!l)return;
+    openModal("Convertir Lead a Estudiante",`<div class="note ${l.dni&&/^\d{8}$/.test(l.dni)?"ok":"warn"}">${l.dni&&/^\d{8}$/.test(l.dni)?"✅ Datos completos. Puedes matricular.":"⚠️ Faltan datos (DNI válido). Puedes guardar como pendiente."}</div><div class="frow"><div class="field"><label>DNI</label><input id="cv-dni" value="${esc(l.dni||"")}" placeholder="8 dígitos"></div><div class="field"><label>Fecha nacimiento</label><input type="date" id="cv-fnac"></div></div><div class="frow"><div class="field"><label>Género</label><select id="cv-gen"><option>Masculino</option><option>Femenino</option></select></div><div class="field"><label>Nivel</label><select id="cv-nivel"><option>Básico</option><option>Intermedio</option><option>Avanzado</option></select></div></div><div class="frow"><div class="field"><label>Grupo (letra)</label><input id="cv-grupo" value="A"></div><div class="field"><label>Fecha matrícula</label><input type="date" id="cv-fmat" value="${today()}"></div></div><h4 style="margin-top:14px">Tutor legal (si es menor)</h4><div class="frow"><div class="field"><label>Nombre tutor</label><input id="cv-tnom"></div><div class="field"><label>DNI tutor</label><input id="cv-tdni"></div></div>`,`<button class="btn btn-g" data-action="close-modal">Cancelar</button><button class="btn btn-w" data-action="save-lead-pending" data-id="${id}">💾 Guardar pendiente</button><button class="btn btn-p" data-action="confirm-convert" data-id="${id}">🎓 Confirmar matrícula</button>`);return;}
+  if(a==="save-lead-pending"){const l=S.leads.find(x=>x.id===id);if(!l)return;l.dni=$("#cv-dni").value.trim()||l.dni;l.estado="pendiente_doc";audit("Lead pendiente",l.nombres+" "+l.apellidos);closeModal();toast("Lead actualizado a pendiente");render();return;}
+  if(a==="confirm-convert"){const l=S.leads.find(x=>x.id===id);if(!l)return;const dni=$("#cv-dni").value.trim();if(!/^\d{8}$/.test(dni)){toast("DNI inválido","err");return;}if(S.students.some(s=>s.dni===dni)){toast("Ya existe un estudiante con ese DNI","err");return;}
+    const fnac=$("#cv-fnac").value;if(!fnac){toast("Falta fecha de nacimiento","err");return;}const edad=2027-new Date(fnac).getFullYear();const tnom=$("#cv-tnom").value.trim(),tdni=$("#cv-tdni").value.trim();if(edad<18&&(!tnom||!tdni)){toast("Es menor de edad, se requiere tutor","err");return;}
+    const nuevo={id:uid("st"),codigo:"GT-2027-"+String(S.students.length+1).padStart(3,"0"),nombres:l.nombres,apellidos:l.apellidos,dni,edad,canal1:"51"+l.celular,canal2:"51"+(tnom?l.celular:""),tutor:edad<18?{nombre:tnom,dni:tdni,relacion:"Madre",telefono:"51"+l.celular,email:""}:null,beca:null,estado:"activo",nivel:$("#cv-nivel").value,grupo:$("#cv-grupo").value||"A"};
+    S.students.push(nuevo);l.estado="matriculado";l.studentId=nuevo.id;audit("Lead→Estudiante",l.nombres+" "+l.apellidos+" → "+nuevo.codigo);closeModal();toast("✅ Estudiante matriculado: "+nuevo.codigo);render();return;}
+  if(a==="export-leads"){const NL=String.fromCharCode(10),BOM=String.fromCharCode(65279);const rows=[["nombres","apellidos","celular","dni","colegio","seccion","carrera","origen","estado","intentos"]];S.leads.forEach(l=>rows.push([l.nombres,l.apellidos,l.celular,l.dni||"",l.colegio||"",l.seccion||"",l.carrera||"",l.origen||"",l.estado,l.intentos||0]));const csv=BOM+rows.map(r=>r.map(c=>'"'+String(c??"").replace(/"/g,'""')+'"').join(",")).join(NL);const b=new Blob([csv],{type:"text/csv;charset=utf-8"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="leads-"+today()+".csv";a.click();URL.revokeObjectURL(u);toast("Leads exportados ✓");return;}
+  if(a==="new-teacher"){openModal("Nuevo docente",`<form id="frm-teacher"><div class="field"><label>Nombre completo</label><input name="name" required></div><div class="frow"><div class="field"><label>Nivel</label><select name="nivel"><option>Junior</option><option>Senior</option><option>VIP</option></select></div><div class="field"><label>Tarifa por hora (S/)</label><input name="tarifaHora" type="number" min="0" step="0.5" value="25" required></div></div><div class="field"><label>Justificaciones permitidas/mes</label><input name="justificaciones" type="number" min="0" value="2"></div></form>`,`<button class="btn btn-g" data-action="close-modal">Cancelar</button><button class="btn btn-p" data-action="submit-teacher">${icon("check")} Crear</button>`);return;}
+  if(a==="submit-teacher"){const f=$("#frm-teacher");if(!f.reportValidity())return;const fd=new FormData(f);S.teachers.push({id:uid("u-doc"),name:fd.get("name"),nivel:fd.get("nivel"),tarifaHora:+fd.get("tarifaHora"),justificaciones:+fd.get("justificaciones"),justificacionesUsadas:0,bonos:[],activo:true});audit("Nuevo docente",fd.get("name"));closeModal();toast("Docente creado ✓");render();return;}
+  if(a==="edit-teacher"){const t=teacher(id);if(!t)return;openModal("Editar docente",`<form id="frm-edit-teacher"><div class="field"><label>Nombre</label><input name="name" value="${esc(t.name)}"></div><div class="frow"><div class="field"><label>Nivel</label><select name="nivel"><option ${t.nivel==="Junior"?"selected":""}>Junior</option><option ${t.nivel==="Senior"?"selected":""}>Senior</option><option ${t.nivel==="VIP"?"selected":""}>VIP</option></select></div><div class="field"><label>Tarifa por hora (S/)</label><input name="tarifaHora" type="number" min="0" step="0.5" value="${t.tarifaHora}"></div></div><div class="field"><label>Justificaciones permitidas/mes</label><input name="justificaciones" type="number" min="0" value="${t.justificaciones||2}"></div><div class="field"><label>Justificaciones usadas este mes</label><input name="justificacionesUsadas" type="number" min="0" value="${t.justificacionesUsadas||0}"></div></form>`,`<button class="btn btn-g" data-action="close-modal">Cancelar</button><button class="btn btn-p" data-action="save-teacher" data-id="${id}">Guardar</button>`);return;}
+  if(a==="save-teacher"){const t=teacher(id);if(!t)return;const fd=new FormData($("#frm-edit-teacher"));t.name=fd.get("name");t.nivel=fd.get("nivel");t.tarifaHora=+fd.get("tarifaHora");t.justificaciones=+fd.get("justificaciones");t.justificacionesUsadas=+fd.get("justificacionesUsadas");audit("Editar docente",t.name);closeModal();toast("Docente actualizado ✓");render();return;}
+  if(a==="add-bonus"){const t=teacher(id);if(!t)return;openModal("Agregar bono a "+esc(t.name),`<form id="frm-bonus"><div class="field"><label>Motivo del bono</label><select name="motivo"><option>Cubrió horas de otro docente</option><option>Aceptó grupo pequeño (mínimo rentable)</option><option>Evaluación 5 estrellas</option><option>Compromiso excepcional</option><option>Otro</option></select></div><div class="field"><label>Monto (S/)</label><input name="monto" type="number" min="0" step="0.5" value="20" required></div><div class="field"><label>Observación (solo Super ve)</label><textarea name="obs" rows="3" placeholder="Detalle interno..."></textarea></div></form>`,`<button class="btn btn-g" data-action="close-modal">Cancelar</button><button class="btn btn-p" data-action="save-bonus" data-id="${id}">Agregar bono</button>`);return;}
+  if(a==="save-bonus"){const t=teacher(id);if(!t)return;const fd=new FormData($("#frm-bonus"));if(!t.bonos)t.bonos=[];t.bonos.push({fecha:today(),motivo:fd.get("motivo"),monto:+fd.get("monto"),observacion:fd.get("obs"),aprobadoPor:personaName()});audit("Bono docente",t.name+" · "+fd.get("motivo")+" · "+money(fd.get("monto")));closeModal();toast("Bono agregado ✓");render();return;}
+  if(a==="save-config"){S.config.notifyNumber=$("#cfg-number").value.replace(/\D/g,"");S.config.cutoffHour=+$("#cfg-cutoff").value;audit("Configuración","número/corte");toast("Configuración guardada.");render();return;}
+  if(a==="save-aranceles"){$$(".arancel-item").forEach(i=>S.config.aranceles[i.dataset.k]=+i.value);toast("Aranceles actualizados.");render();return;}
+  if(a==="reset-demo"){if(confirm("¿Restablecer todos los datos de demo?")){localStorage.removeItem(KEY);S=seed();save();toast("Demo restablecida.");render();}return;}
+  if(a==="print-carnet"){window.print();return;}
+  if(a==="download-carnet"){toast("Función en desarrollo. Usa Imprimir → Guardar como PDF.");return;}
+  if(a==="export-csv"){const sid=ui.reportStudent||S.students[0]?.id;if(!sid)return;let csv="Curso,Fecha,Asistencia,Nota\n";S.enrollments.filter(e=>e.studentId===sid).forEach(e=>{groupSessions(e.groupId).forEach(se=>{const a=attFor(se.id,sid);csv+=`"${course(group(e.groupId).courseId).nombre}",${se.fecha},${a?a.estado:""},${a&&a.nota!=null?a.nota:""}\n`;});});const b=new Blob([csv],{type:"text/csv"});const u=URL.createObjectURL(b);const l=document.createElement("a");l.href=u;l.download="record-"+sid+".csv";l.click();toast("CSV exportado.");return;}
+});
+document.addEventListener("change",e=>{
+  const el=e.target;
+  if(el.dataset.action==="persona"){ui.persona=el.value;render();}
+  if(el.dataset.action==="student-sel"){ui.student=el.value;render();}
+});
+$("#dscrim").addEventListener("click",closeDrawer);
+$("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")closeModal();});
+window.addEventListener("hashchange",route);
+load();route();
+</script>
+</body>
+</html>
